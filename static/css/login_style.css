@@ -1,0 +1,260 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #121212;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.login-container {
+    background: #1E1E1E;
+    padding: 30px;
+    border-radius: 10px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 255, 127, 0.2);
+    border: 1px solid #4CAF50;
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* === Responsive normalization: keep positions; only resize; allow scrolling when tall === */
+:root {
+  --lc-width: clamp(300px, 92vw, 420px);
+  --lc-pad: clamp(18px, 2.4vw, 30px);
+  --lc-gap: clamp(14px, 3.6vh, 28px);
+}
+
+/* Make viewport height robust and allow scroll if content is taller */
+body {
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow-y: auto; /* page can scroll if needed (signup) */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Keep centered on normal screens; container scrolls when tall (signup) */
+.login-container {
+  width: var(--lc-width);
+  padding: var(--lc-pad);
+  border-radius: clamp(8px, 1vw, 12px);
+  max-height: calc(100dvh - clamp(24px, 6vh, 64px)); /* keep within viewport */
+  overflow: auto;                 /* enable vertical scroll for tall forms */
+  overscroll-behavior: contain;   /* avoid rubber-band into page */
+  -webkit-overflow-scrolling: touch;
+}
+
+h2 {
+    margin-bottom: 5px;
+    color: #4CAF50;
+    font-size: clamp(20px, 2.4vw, 24px);
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #bbb;
+    margin-bottom: 20px;
+    margin-bottom: clamp(14px, 2.6vh, 20px);
+}
+
+.toggle-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    margin-top: -10px;
+    gap: clamp(6px, 2vw, 12px);
+    flex-wrap: nowrap;
+}
+
+.toggle-buttons button {
+    flex: 1;
+    padding: 10px;
+    border: 2px solid #4CAF50;
+    background: #1E1E1E;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+    font-weight: bold;
+    border-radius: 5px;
+    min-width: 0; /* prevent overflow while keeping positions */
+    font-size: clamp(12px, 1.8vw, 14px);
+    padding: clamp(8px, 1.2vw, 10px);
+    border-radius: clamp(4px, 0.8vw, 6px);
+}
+
+.toggle-buttons button.active, .toggle-buttons button:hover {
+    background: #66FF99;
+    color: black;
+}
+
+.input-group {
+    margin-bottom: 35px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 2px solid #4CAF50;
+    border-radius: 5px;
+    background: #2A2A2A;
+    padding: 10px;
+    margin-bottom: clamp(14px, 4.5vh, 28px);
+    padding: clamp(8px, 1.4vw, 12px);
+    border-radius: clamp(4px, 0.8vw, 6px);
+}
+
+.input-group input, .input-group input[type="date"] {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: white;
+    outline: none;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(13px, 1.9vw, 15px);
+}
+
+.input-group input:focus, .input-group input[type="date"]:focus {
+    border-color: #66FF99;
+}
+
+.input-group input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}
+
+.input-group i {
+    color: #4CAF50;
+    margin-right: 10px;
+    font-size: clamp(16px, 2.4vw, 18px);
+    margin-right: clamp(6px, 1.4vw, 10px);
+}
+
+.input-group label {
+    position: absolute;
+    top: -25px;
+    left: 10px;
+    font-size: 12px;
+    color: #bbb;
+    font-size: clamp(11px, 1.6vw, 12px);
+    top: calc(-1 * clamp(18px, 3vh, 26px)); /* scale label offset upward */
+}
+
+.continue-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    background: linear-gradient(135deg, #66FF99, #4CAF50);
+    color: black;
+    cursor: pointer;
+    transition: background 0.3s;
+    font-weight: bold;
+    font-size: clamp(14px, 2vw, 16px);
+    padding: clamp(10px, 1.6vw, 12px);
+    border-radius: clamp(4px, 0.8vw, 6px);
+    margin-top: clamp(8px, 1.6vh, 12px);
+}
+
+.continue-btn:hover {
+    background: linear-gradient(135deg, #57d37a, #3e8e41);
+}
+
+/* Example notification styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 25px;
+    border-radius: 4px;
+    color: white;
+    font-weight: bold;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: all 0.3s ease-in-out;
+    z-index: 1000;
+    font-size: clamp(12px, 1.8vw, 14px);
+    padding: clamp(10px, 1.6vw, 15px) clamp(14px, 2vw, 25px);
+    top: clamp(10px, 2vh, 20px);
+    right: clamp(10px, 3vw, 20px);
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.notification.success {
+    background-color: #4CAF50;
+}
+
+.notification.error {
+    background-color: #f44336;
+}
+
+.form {
+    display: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.fade-in {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.fade-out {
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#forgot-password-link {
+    display: block;
+    margin-top: 10px;
+    color: #4CAF50;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+#forgot-password-link:hover {
+    text-decoration: underline;
+}
+
+/* ===== Phone Portrait: reduce spacing; keep layout closer to top while centered ===== */
+@media (max-width: 768px) and (orientation: portrait) {
+  body {
+    align-items: flex-start !important;                 /* allow scroll-first layout */
+    padding-top: clamp(12px, 4vh, 20px);
+  }
+  .login-container {
+    width: min(92vw, 420px);
+  }
+}
+
+/* ===== Phone Landscape: same positions; scale down to fit horizontally ===== */
+@media (max-width: 900px) and (orientation: landscape) {
+  body {
+    align-items: flex-start !important;                 /* small-height screens need top-aligned */
+    padding-top: clamp(12px, 4vh, 20px);
+  }
+  .login-container {
+    width: min(86vw, 440px);
+    padding: clamp(14px, 1.8vw, 22px);
+  }
+  .toggle-buttons { gap: clamp(6px, 1.6vw, 10px); }
+  .input-group { margin-bottom: clamp(10px, 3.5vh, 16px); }
+}

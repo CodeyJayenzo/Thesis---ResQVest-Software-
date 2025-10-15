@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Management</title>
+    <link rel="stylesheet" href="/static/css/management_style.css">
+</head>
+<body>
+    <nav class="topbar">
+        <a href="/dashboard" class="back">&larr; Dashboard</a>
+        <h1>Management</h1>
+    </nav>
+
+    <main class="wrap">
+        <section class="panel">
+            <h2>Add Worker / Admin</h2>
+            <form id="workerForm">
+                <div class="grid">
+                    <label>
+                        <span>Name</span>
+                        <input type="text" id="w-name" required>
+                    </label>
+                    <label>
+                        <span>Email</span>
+                        <input type="email" id="w-email" required>
+                    </label>
+                    <label>
+                        <span>Phone</span>
+                        <input type="tel" id="w-phone">
+                    </label>
+                    <label>
+                        <span>Password</span>
+                        <input type="password" id="w-password" minlength="6" required>
+                    </label>
+                    <label>
+                        <span>Role</span>
+                        <select id="w-role" required>
+                            <option value="worker">Worker</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Identifier (ID / Position)</span>
+                        <input type="text" id="w-identifier" required>
+                    </label>
+                </div>
+                <button type="submit" class="primary">Create Account</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Existing Accounts</h2>
+            <div id="workersList" class="list"></div>
+        </section>
+
+        <div id="editWorkerModal" class="mw-modal hidden">
+            <form id="editWorkerForm">
+                <h3>Edit Account</h3>
+                <input type="hidden" id="ew-id">
+                <label>
+                    <span>Name</span>
+                    <input type="text" id="ew-name" required>
+                </label>
+                <label>
+                    <span>Phone</span>
+                    <input type="tel" id="ew-phone">
+                </label>
+                <label>
+                    <span>Role</span>
+                    <select id="ew-role">
+                        <option value="worker">Worker</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Identifier</span>
+                    <input type="text" id="ew-identifier" required>
+                </label>
+                <label>
+                    <span>New Password (leave blank to keep)</span>
+                    <input type="password" id="ew-password" minlength="6">
+                </label>
+                <div class="actions">
+                    <button type="button" id="ew-cancel">Cancel</button>
+                    <button type="submit" class="primary">Save</button>
+                </div>
+                <div id="ew-msg" class="msg"></div>
+            </form>
+        </div>
+    </main>
+
+    <div id="toast"></div>
+
+    <script src="/static/js/management.js"></script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #121212;
+    color: white;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1E1E1E;
+    padding: 15px 30px;
+    border-bottom: 2px solid #4CAF50;
+}
+
+.profile {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    cursor:pointer;
+}
+.profile img {
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    object-fit:cover;
+    background:#2a2a2a;
+    border:2px solid #4CAF50;
+}
+
+.nav-links {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    position: relative;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-trigger {
+    background: #1E1E1E;
+    color: #fff;
+    border: 1px solid #4CAF50;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background .25s, color .25s;
+}
+
+.nav-trigger:hover,
+.nav-trigger.active {
+    background: #66FF99;
+    color: #111;
+}
+
+/* Worker: indicate disabled nav triggers */
+.nav-links .nav-trigger.disabled{
+  opacity:.35;
+  cursor:not-allowed;
+  background:#1f1f1f;
+}
+
+.dropdown {
+    position: absolute;
+    top: 105%;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    background: #1b1b1b;
+    border: 1px solid #3d8f47;
+    border-radius: 10px;
+    min-width: 190px;
+    padding: 6px;
+    box-shadow: 0 8px 24px -4px rgba(0,0,0,.6),
+                0 0 0 1px rgba(76,175,80,0.25) inset;
+    backdrop-filter: blur(6px);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: max-height .35s ease, opacity .25s ease, transform .25s ease;
+    z-index: 200;
+}
+
+.dropdown.open {
+    max-height: 260px;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.dropdown button {
+    background: transparent;
+    border: none;
+    color: #eee;
+    text-align: left;
+    padding: 10px 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    transition: background .25s, color .25s;
+}
+
+.dropdown button:hover {
+    background: #2a2a2a;
+    color: #66FF99;
+}
+
+.dropdown button:active {
+    background: #357a38;
+    color: #fff;
+}
+
+.dropdown button i {
+    width:16px;
+    text-align:center;
+}
+
+.dropdown button.active {
+    background:#66FF99;
+    color:#111;
+    border:1px solid #4CAF50;
+}
+
+.dropdown::-webkit-scrollbar {
+    width: 6px;
+}
+.dropdown::-webkit-scrollbar-track {
+    background: #161616;
+    border-radius: 10px;
+}
+.dropdown::-webkit-scrollbar-thumb {
+    background: #357a38;
+    border-radius: 10px;
+}
+
+.dropdown.open {
+    overflow-y: auto;
+}
+
+/* Optional: narrow screen adjustments */
+@media (max-width: 640px) {
+    .nav-links { gap: 12px; }
+    .dropdown { right: auto; left: 0; }
+}
+
+/* --- Unified styled map box (spacing + design) --- */
+.map-box {
+    flex:1 1 auto;
+    max-width:900px;
+    min-height:560px;
+    display:flex;
+    align-items:stretch;
+    position:relative;
+    padding:12px;
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+    border:1px solid rgba(102,255,153,0.25);
+    box-shadow:0 12px 34px -10px rgba(0,0,0,.65), 0 0 0 1px rgba(102,255,153,0.10) inset;
+    backdrop-filter:blur(4px);
+}
+
+/* Inner map surface */
+#map {
+    flex:1;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 0 0 1px rgba(76,175,80,0.25) inset;
+    height:100%;
+    width:100%;
+}
+
+/* Styled side panel */
+.side-panel {
+    width:270px;
+    background:linear-gradient(180deg,#202820 0%, #161a16 100%);
+    border:1px solid rgba(102,255,153,0.25);
+    border-radius:16px;
+    padding:22px 18px 24px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    box-shadow:0 10px 32px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(102,255,153,.08) inset;
+    position:sticky;
+    top:96px;
+}
+
+/* Accent bar (optional) */
+.side-panel::before {
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:4px;
+    border-radius:16px 0 0 16px;
+    background:linear-gradient(180deg,#66FF99,#4CAF50);
+    opacity:.85;
+}
+
+/* Device button */
+.device-btn {
+    background:linear-gradient(135deg,#66FF99,#4CAF50);
+    color:#111;
+    font-weight:600;
+    border:none;
+    padding:12px 16px;
+    border-radius:10px;
+    cursor:pointer;
+    box-shadow:0 6px 18px -6px rgba(0,0,0,.65);
+    transition:transform .18s, box-shadow .18s;
+}
+.device-btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px -8px rgba(0,0,0,.7); }
+.device-btn:active { transform:translateY(0); }
+
+/* Device list items (restore contrast) */
+.device-item {
+    background:#262f28;
+    border: 1px solid #355f39;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+    transition: all 0.3s;
+    color: #e8efe9;
+}
+.device-item:hover {
+    box-shadow: 0 2px 8px rgba(102, 255, 153, 0.2);
+    border-color: #4CAF50;
+    background: #2c3a31;
+}
+.device-item .type {
+    display:inline-block;
+    background:#355f39;
+    color:#9dffb6;
+    font-size:10px;
+    padding:2px 8px;
+    border-radius:12px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+}
+
+/* Device item actions */
+.device-item .actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #355f39;
+}
+
+.device-item .actions button {
+    flex: 1;
+    padding: 6px;
+    border: 1px solid #355f39;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+    background: #2c3a31;
+    color: #9dffb6;
+}
+
+.device-item .actions button:hover {
+    transform: scale(1.05);
+    border-color: #4CAF50;
+    background: #34453a;
+}
+
+/* Scrollbar keeps theme */
+.device-list {
+    flex:1;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding-right:4px;
+}
+
+/* Remove earlier plain map/side-panel styles if still present (search & delete older duplicates) */
+
+/* Responsive */
+@media (max-width:1100px){
+    .map-layout { flex-direction:column; }
+    .side-panel { position:static; top:auto; width:100%; }
+    .map-box { max-width:100%; }
+}
+
+/* Base responsive tweaks */
+html { box-sizing: border-box; }
+*, *:before, *:after { box-sizing: inherit; }
+img, video { max-width: 100%; height: auto; }
+
+/* Mobile/tablet layout */
+@media (max-width: 1024px) {
+  .navbar { padding: 10px 12px; }
+  .nav-links { flex-wrap: wrap; gap: 10px; }
+  .dropdown { max-height: 40vh; }
+}
+
+@media (max-width: 768px) {
+  body { font-size: 15px; }
+  .navbar { flex-wrap: wrap; gap: 8px; }
+  .map-layout {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .side-panel {
+    width: 100%;
+    max-width: 100%;
+    order: -1;              /* panel above the map */
+    padding: 12px;
+  }
+  .map-box {
+    max-width: 100%;
+    min-height: 420px;      /* taller map on phones */
+    padding: 10px;
+  }
+  .device-form,
+  .device-btn,
+  .side-panel button,
+  .side-panel input,
+  .side-panel select {
+    width: 100%;
+  }
+  .navbar .nav-item { width: 100%; }
+  .dropdown { position: static; width: 100%; }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 14px; }
+  .map-box { min-height: 380px; padding: 8px; }
+  .navbar { padding: 8px; }
+  .nav-links { gap: 8px; }
+  .dropdown button { padding: 10px 12px; font-size: 0.95rem; }
+}
+
+.profile-modal {
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%) scale(.9);
+    background:#1e1e1e;
+    border:1px solid #3d8f47;
+    padding:24px 26px;
+    border-radius:14px;
+    width:320px;
+    max-width:90%;
+    box-shadow:0 10px 40px -10px rgba(0,0,0,.75);
+    opacity:0;
+    transition:.25s;
+    z-index:400;
+}
+.profile-modal.show {
+    opacity:1;
+    transform:translate(-50%, -50%) scale(1);
+}
+.profile-modal form {
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+.profile-modal label {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    font-size:13px;
+    color:#8ddfa8;
+}
+.profile-modal input {
+    background:#262626;
+    border:1px solid #355f39;
+    border-radius:8px;
+    padding:8px 10px;
+    color:#fff;
+    outline:none;
+}
+.profile-modal input:focus {
+    border-color:#66FF99;
+}
+.profile-modal .actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:4px;
+}
+.profile-modal button {
+    border:none;
+    padding:8px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+}
+.profile-modal button.save {
+    background:linear-gradient(135deg,#66FF99,#4CAF50);
+    color:#111;
+}
+.profile-modal button#pf-cancel {
+    background:#333;
+    color:#eee;
+}
+.profile-modal.hidden { pointer-events:none; }
+.gofence-selected { outline: 2px solid #66FF99; }
+
+/* Visual hint for selection using stroke override handled in JS */
+
+body.geofence-create #map {
+    cursor: crosshair !important;
+}
+.map-layout{
+    display:flex;
+    flex-direction:row-reverse; /* Put panel on right, map on left */
+    gap:28px;                 /* wider gap between map and panel */
+    align-items:flex-start;
+    max-width:1400px;         /* keep content from stretching edge-to-edge */
+    margin:24px auto 40px;    /* space from top & bottom + center horizontally */
+    padding:0 32px;           /* left/right breathing room */
+    box-sizing:border-box;
+}
+.map-box{
+    flex:1 1 auto;
+    min-height:560px;
+    position:relative;
+}
+#map{
+    width:100%;
+    height:560px;
+    border:1px solid #2f5934;
+    border-radius:14px;
+    box-shadow:0 6px 24px -8px rgba(0,0,0,.55);
+}
+.side-panel{
+    width:270px;
+    background:#1d1d1d;
+    border:1px solid #325c37;
+    border-radius:14px;
+    padding:20px 18px 22px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    box-shadow:0 8px 26px -10px rgba(0,0,0,.65);
+    position:sticky;
+    top:96px;                 /* stays in view while scrolling (adjust if navbar height differs) */
+}
+.device-btn{
+    align-self:stretch;
+    padding:12px 16px;
+    font-size:14px;
+    border-radius:10px;
+}
+.device-list{
+    flex:1;
+    overflow-y:auto;
+    padding-right:4px;
+}
+.device-list::-webkit-scrollbar{
+    width:8px;
+}
+.device-list::-webkit-scrollbar-track{
+    background:#222;
+    border-radius:8px;
+}
+.device-list::-webkit-scrollbar-thumb{
+    background:#355f39;
+    border-radius:8px;
+}
+.device-list::-webkit-scrollbar-thumb:hover{
+    background:#3f7a45;
+}
+.device-item{
+    padding:10px 12px;
+    border-radius:10px;
+}
+.device-form {
+    background:#1e1e1e;
+    border:1px solid #315a36;
+    border-radius:10px;
+    padding:14px 16px 18px;
+    margin-top:4px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    animation:fadeIn .18s;
+}
+.device-form.hidden { display:none; }
+
+.device-form h3 {
+    margin:0;
+    font-size:16px;
+    color:#66FF99;
+    letter-spacing:.5px;
+}
+.device-form label {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    font-size:12px;
+    color:#8ddfa8;
+}
+.device-form input,
+.device-form select {
+    background:#262626;
+    border:1px solid #355f39;
+    border-radius:8px;
+    padding:8px 10px;
+    color:#fff;
+    outline:none;
+    font-family:inherit;
+    font-size:13px;
+}
+.device-form input:focus,
+.device-form select:focus { border-color:#66FF99; }
+.device-form .actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+}
+.device-form button {
+    border:none;
+    padding:8px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:13px;
+}
+.device-form button.save {
+    background:linear-gradient(135deg,#66FF99,#4CAF50);
+    color:#111;
+}
+.device-form #dev-cancel {
+    background:#333;
+    color:#eee;
+}
+.dev-msg {
+    min-height:16px;
+    font-size:12px;
+    font-weight:500;
+    color:#f07d7d;
+}
+@keyframes fadeIn {
+    from { opacity:0; transform:translateY(-6px); }
+    to { opacity:1; transform:translateY(0); }
+}
+
+/* --- Device modal spacing adjustments --- */
+.device-modal {
+    position:fixed;
+    inset:0;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;            /* place toward top with padding */
+    padding-top:90px;                  /* vertical spacing from very top */
+    padding-left:24px;                 /* guard against hugging right edge on narrow screens */
+    padding-right:24px;
+    background:rgba(0,0,0,.55);
+    z-index:500;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s;
+}
+
+.device-modal.show {
+    opacity:1;
+    pointer-events:auto;
+}
+
+.device-modal form {
+    width:340px;
+    max-width:100%;
+    background:#1e1e1e;
+    border:1px solid #3d8f47;
+    padding:26px 28px 30px;
+    border-radius:16px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    box-shadow:0 18px 42px -10px rgba(0,0,0,.85);
+}
+
+/* Tighter label spacing inside modal only */
+.device-modal form label {
+    gap:8px;
+    font-size:13px;
+}
+
+.device-modal form .actions {
+    margin-top:4px;
+    gap:12px;
+}
+
+/* Optional: prevent content from touching bottom on very short screens */
+@media (max-height:620px){
+    .device-modal { padding-top:40px; }
+    .device-modal form { padding:20px 22px 24px; }
+}
+
+/* Worker role restrictions */
+body[data-role="worker"] .device-btn,
+body[data-role="worker"] .device-form {
+  display:none !important;
+}
+body[data-role="worker"] .readonly-note {
+  background:#1f2620;
+  border:1px solid #355f39;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:8px;
+  font-size:12px;
+  color:#9dffb6;
+}
+body[data-role="worker"] .nav-trigger.disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+body[data-role="worker"] .device-row.readonly {
+  background:#202820;
+  border:1px solid rgba(102,255,153,0.15);
+  border-radius:8px;
+  padding:6px 8px;
+  font-size:12px;
+  margin-bottom:6px;
+}
+
+/* Optional: visually mute geofence dropdown if somehow visible */
+body[data-role="worker"] #geofenceMenu button {
+  pointer-events:none;
+  opacity:.35;
+}
+
+/* =========================
+   Final layout normalization
+   Map centered; Device panel below (no overlap/fixed)
+   ========================= */
+:root {
+  --container-max: 1200px;
+  --layout-x-pad: clamp(12px, 3vw, 32px);
+  --stack-gap: clamp(12px, 2.2vh, 20px);
+  --map-w: clamp(360px, 90vw, 1200px);
+  --map-h: clamp(420px, 64vh, 820px);
+}
+
+/* Use grid for predictable placement (map on top, panel below) */
+.map-layout {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "map"
+    "panel";
+  justify-items: center;
+  align-items: start;
+  gap: var(--stack-gap);
+  max-width: var(--container-max);
+  margin: 20px auto 32px;
+  padding: 0 var(--layout-x-pad);
+  box-sizing: border-box;
+}
+
+/* Map box centered and sized; ensure #map fills it */
+.map-box {
+  grid-area: map;
+  width: var(--map-w) !important;
+  height: var(--map-h) !important;
+  max-width: 100%;
+  margin: 0 auto;
+  position: relative !important;
+  padding: clamp(8px, 1.2vw, 14px);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+  border: 1px solid rgba(102,255,153,0.25);
+  box-shadow: 0 12px 34px -10px rgba(0,0,0,.65), 0 0 0 1px rgba(102,255,153,.10) inset;
+  backdrop-filter: blur(4px);
+  z-index: 1;
+}
+#map {
+  width: 100% !important;
+  height: 100% !important;  /* override earlier fixed heights */
+  min-height: 0 !important;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(76,175,80,0.25) inset;
+}
+
+/* Device panel directly below the map, centered, no overlap, no floating */
+.map-layout > .side-panel {
+  grid-area: panel;
+  position: static !important;   /* kill sticky/fixed/overlay */
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  z-index: 1 !important;
+
+  width: var(--map-w);
+  max-width: 100%;
+  margin: 0 auto;                /* align with map */
+  display: flex !important;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px 16px 20px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #202820 0%, #161a16 100%);
+  border: 1px solid rgba(102,255,153,0.25);
+  box-shadow: 0 10px 32px -12px rgba(0,0,0,.7), 0 0 0 1px rgba(102,255,153,.08) inset;
+}
+
+/* Internal scrolling for long lists without breaking layout */
+.map-layout > .side-panel .device-list {
+  overflow-y: auto;
+  max-height: clamp(180px, 28vh, 320px);
+  padding-right: 4px;
+}
+
+/* Keep worker variant simple */
+body[data-role="worker"] .side-panel {
+  gap: 16px;
+}
+
+/* Neutralize prior layout rules that placed panel at the right or bottom, or reordered it */
+.map-layout { flex-direction: initial !important; }
+@media (max-width: 1100px) {
+  .map-layout { flex-direction: initial !important; }
+}
+@media (max-width: 768px) {
+  .map-layout { flex-direction: initial !important; align-items: start !important; }
+  .navbar .nav-item { width: auto !important; }     /* keep nav items inline */
+  .dropdown { position: absolute !important; width: max-content !important; }
+}
+
+/* =========================
+   Phone portrait (vertical)
+   Keep map closer to navbar; prevent too small map
+   ========================= */
+@media (max-width: 768px) and (orientation: portrait) {
+  :root {
+    --map-w: clamp(360px, 94vw, 1000px);
+    --map-h: clamp(420px, 58vh, 760px);
+    --stack-gap: clamp(10px, 2vh, 16px);
+  }
+  .map-layout {
+    margin-top: 12px;   /* closer to navbar */
+    margin-bottom: 24px;
+    padding-left: clamp(10px, 3vw, 20px);
+    padding-right: clamp(10px, 3vw, 20px);
+  }
+  .navbar {
+    padding: 8px 12px !important;
+  }
+  .profile img {
+    width: 28px !important;
+    height: 28px !important;
+  }
+  .nav-links { gap: 10px !important; flex-wrap: nowrap !important; }
+  .nav-trigger {
+    font-size: 12px !important;
+    padding: 6px 10px !important;
+    border-radius: 6px !important;
+  }
+  .dropdown {
+    top: calc(100% + 6px) !important;
+    right: 0 !important;
+    left: auto !important;
+    min-width: 170px;
+  }
+  .dropdown button {
+    font-size: 12px !important;
+    padding: 8px 10px !important;
+  }
+}
+
+/* =========================
+   Phone landscape (horizontal)
+   Same positions; scale down type and controls
+   ========================= */
+@media (max-width: 900px) and (orientation: landscape) {
+  :root {
+    --map-w: clamp(420px, 92vw, 1100px);
+    --map-h: clamp(360px, 56vh, 700px);
+    --stack-gap: clamp(8px, 1.8vh, 14px);
+  }
+  .navbar {
+    padding: 6px 10px !important;
+  }
+  .profile img {
+    width: 24px !important;
+    height: 24px !important;
+  }
+  .nav-links { gap: 8px !important; flex-wrap: nowrap !important; }
+  .nav-trigger {
+    font-size: 11.5px !important;
+    padding: 5px 8px !important;
+  }
+  .dropdown {
+    top: calc(100% + 6px) !important;
+    right: 0 !important;
+    left: auto !important;
+    min-width: 160px;
+  }
+  .dropdown button {
+    font-size: 11.5px !important;
+    padding: 7px 9px !important;
+  }
+}
+
+/* =========================
+   Navbar and controls: keep positions, just resize
+   ========================= */
+.navbar { flex-wrap: nowrap !important; }
+.nav-links {
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+}
+.dropdown {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  left: auto !important;
+  width: max-content;
+  min-width: 180px;
+}
+
+/* Ensure stacking context for dropdowns over map/panel */
+.navbar, .dropdown { z-index: 200 !important; }
+
+/* Add these new styles at the end of your existing CSS */
+
+/* ============ WebSocket Connection Status ============ */
+.ws-status-bar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    padding: 8px 16px;
+    font-size: 12px;
+    z-index: 9999;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    border-bottom-left-radius: 4px;
+}
+
+.ws-connected { 
+    color: #4CAF50; 
+}
+
+.ws-disconnected { 
+    color: #F44336; 
+}
+
+/* ============ SOS Alert Modal ============ */
+.sos-alert-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s;
+}
+
+.sos-alert-content {
+    background: white;
+    padding: 24px;
+    border-radius: 8px;
+    max-width: 500px;
+    animation: slideDown 0.3s;
+}
+
+.sos-alert-content h2 {
+    color: #F44336;
+    margin-top: 0;
+}
+
+.sos-alert-content button {
+    margin-top: 16px;
+    padding: 8px 24px;
+    background: #F44336;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.sos-alert-content button:hover {
+    background: #D32F2F;
+}
+
+/* ============ Notifications ============ */
+.notification {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 16px 24px;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 9999;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+}
+
+.notification.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.notification-success {
+    background: #4CAF50;
+    color: white;
+}
+
+.notification-error {
+    background: #F44336;
+    color: white;
+}
+
+/* ============ Animations ============ */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideDown {
+    from { 
+        transform: translateY(-50px); 
+        opacity: 0; 
+    }
+    to { 
+        transform: translateY(0); 
+        opacity: 1; 
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* ============ Device List Item Styles ============ */
+.device-item {
+    background: #262f28 !important;
+    border: 1px solid #355f39 !important;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+    transition: all 0.3s;
+    color: #e8efe9 !important;
+}
+
+.device-item:hover {
+    box-shadow: 0 2px 8px rgba(102, 255, 153, 0.2);
+    border-color: #4CAF50 !important;
+    background: #2c3a31 !important;
+}
+
+.device-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.device-header strong {
+    font-size: 14px;
+    color: #66FF99 !important;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s infinite;
+}
+
+.status-dot.online {
+    background: #4CAF50;
+    box-shadow: 0 0 8px #4CAF50;
+}
+
+.status-dot.offline {
+    background: #9E9E9E;
+    animation: none;
+}
+
+.device-info {
+    margin: 8px 0;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.type-badge.lifevest {
+    background: #3d2020;
+    color: #ff6b6b;
+    border: 1px solid #5a2020;
+}
+
+.type-badge.receiver {
+    background: #1f2d3d;
+    color: #66b3ff;
+    border: 1px solid #2d4563;
+}
+
+.telemetry-data {
+    font-size: 12px;
+    color: #9dffb6;
+    background: #1a241d;
+    padding: 8px;
+    border-radius: 6px;
+    margin-top: 8px;
+}
+
+.telem-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px solid #2d4032;
+}
+
+.telem-item:last-child {
+    border-bottom: none;
+}
+
+.telem-label {
+    font-weight: 500;
+    color: #8ddfa8;
+}
+
+.telem-value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    color: #cfeeda;
+}
+
+.gps-value {
+    color: #4CAF50 !important;
+}
+
+.battery-value {
+    color: #FFC107 !important;
+}
+
+.sos-value {
+    color: #F44336 !important;
+}
+
+.device-item .actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #355f39;
+}
+
+.device-item .actions button {
+    flex: 1;
+    padding: 6px;
+    border: 1px solid #355f39;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+    background: #2c3a31;
+    color: #9dffb6;
+}
+
+.device-item .actions button:hover {
+    transform: scale(1.05);
+    border-color: #4CAF50;
+    background: #34453a;
+}
+
+.view-device {
+    background: #1f2d26 !important;
+    color: #66FF99 !important;
+}
+
+.view-device:hover {
+    background: #28352d !important;
+    box-shadow: 0 0 8px rgba(102, 255, 153, 0.3);
+}
+
+.delete-device {
+    background: #2d1f1f !important;
+    color: #ff6b6b !important;
+}
+
+.delete-device:hover {
+    background: #3d2525 !important;
+    box-shadow: 0 0 8px rgba(255, 107, 107, 0.3);
+}
+
+/* Add after .side-panel styles (around line 200) */
+
+/* ============ WebSocket Status Header ============ */
+.ws-status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #1a241d;
+    border: 1px solid #355f39;
+    border-radius: 8px;
+    margin-bottom: 16px;
+}
+
+.ws-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #9dffb6;
+}
+
+.ws-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 12px;
+    transition: all 0.3s;
+}
+
+.ws-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.ws-connected {
+    color: #4CAF50;
+    background: rgba(76, 175, 80, 0.1);
+    border: 1px solid #4CAF50;
+}
+
+.ws-connected .ws-dot {
+    background: #4CAF50;
+    box-shadow: 0 0 8px #4CAF50;
+}
+
+.ws-disconnected {
+    color: #F44336;
+    background: rgba(244, 67, 54, 0.1);
+    border: 1px solid #F44336;
+}
+
+.ws-disconnected .ws-dot {
+    background: #F44336;
+    animation: none;
+}
+
+.ws-connecting {
+    color: #FFC107;
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid #FFC107;
+}
+
+.ws-connecting .ws-dot {
+    background: #FFC107;
+}
+
+@keyframes pulse {
+    0%, 100% { 
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% { 
+        opacity: 0.5;
+        transform: scale(1.2);
+    }
+}

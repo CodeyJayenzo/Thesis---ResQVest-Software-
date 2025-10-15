@@ -1,0 +1,42 @@
+# ============ Core Flask Dependencies ============
+Flask==3.0.0
+Flask-CORS==4.0.0
+Werkzeug==3.0.1
+
+# ============ Database ============
+pymongo==4.6.0
+dnspython==2.4.2
+
+# ============ WebSocket Server ============
+websockets==12.0
+
+# ============ Authentication & Security ============
+python-dotenv==1.0.0
+cryptography==41.0.7
+
+# ============ Date & Time Utilities ============
+python-dateutil==2.8.2
+
+# ============ HTTP Requests (for API calls) ============
+requests==2.31.0
+
+# ============ JSON Web Tokens (Optional for future auth) ============
+PyJWT==2.8.0
+
+# ============ Email Support (Optional for notifications) ============
+Flask-Mail==0.9.1
+
+# ============ Ngrok Integration (for remote access) ============
+pyngrok==7.0.1
+
+# ============ Testing (Optional but recommended) ============
+pytest==7.4.3
+pytest-flask==1.3.0
+
+# ============ Code Quality (Optional) ============
+pylint==3.0.3
+black==23.12.1
+
+# ============ Additional Utilities ============
+colorama==0.4.6
+typing-extensions==4.9.0

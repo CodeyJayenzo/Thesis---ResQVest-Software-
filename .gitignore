@@ -1,0 +1,70 @@
+# ============ Python ============
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ============ Virtual Environment ============
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ============ Environment Variables ============
+.env
+.env.local
+.env.*.local
+
+# ============ IDE ============
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ============ OS ============
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ MongoDB ============
+*.log
+mongodb/
+dump/
+
+# ============ Uploads ============
+uploads/
+static/uploads/
+
+# ============ Temporary Files ============
+*.tmp
+*.bak
+*.cache
+
+# ============ PlatformIO (for ESP32 code) ============
+.pio/
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+
+# ============ Compiled C++ ============
+*.o
+*.hex
+*.bin
+*.elf

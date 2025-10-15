@@ -1,0 +1,186 @@
+IoT GPS Life Vest System - Data Dictionary
+
+SECTION 1: Device Data
+
+Name: devices
+Description: Registered devices (life vests and receivers) and their identifiers.
+Contents: devices = (id+device_key+device_type+sim_phone+owner_user_id+created_at+updated_at+archived_at)
+Field Name | Data Type | Description
+id | INT | Primary key (auto-increment).
+device_key | VARCHAR(64) | Unique device identifier (e.g., RECEIVER123, LV002).
+device_type | VARCHAR(16) | Type of device ('lifevest','receiver').
+sim_phone | VARCHAR(20) | SIM phone number assigned to the device (E.164).
+owner_user_id | INT | FK to users.user_id; owner of the device (nullable).
+created_at | DATETIME | Creation timestamp.
+updated_at | DATETIME | Last update timestamp.
+archived_at | DATETIME | Archive timestamp (nullable).
+
+Name: gps_readings
+Description: GPS latitude/longitude snapshots from devices.
+Contents: gps_readings = (id+device_id+latitude+longitude+timestamp+valid)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+device_id | INT | FK to devices.id (which device reported).
+latitude | DECIMAL(10,7) | Latitude in degrees.
+longitude | DECIMAL(10,7) | Longitude in degrees.
+timestamp | DATETIME | Time of the fix on device.
+valid | TINYINT(1) | 1 if gps.location.isValid(), else 0.
+
+Name: gsm_status
+Description: GSM module status including AT summary, phone number, and signal.
+Contents: gsm_status = (id+device_id+at_response+phone_number+csq+rssi_dbm+timestamp)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+device_id | INT | FK to devices.id.
+at_response | TEXT | Last condensed AT reply/status (e.g., OK, ERROR, codes).
+phone_number | VARCHAR(20) | SIM phone number from AT+CNUM or null.
+csq | INT | Raw CSQ value (0–31,99).
+rssi_dbm | INT | Approx. RSSI in dBm (derived from CSQ; nullable).
+timestamp | DATETIME | Sample timestamp.
+
+Name: magnetometer_readings
+Description: Magnetometer raw axes and optional heading.
+Contents: magnetometer_readings = (id+device_id+x+y+z+heading+timestamp)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+device_id | INT | FK to devices.id.
+x | INT | X-axis reading.
+y | INT | Y-axis reading.
+z | INT | Z-axis reading.
+heading | FLOAT | Calculated heading (degrees, nullable).
+timestamp | DATETIME | Sample timestamp.
+
+Name: battery_status
+Description: Battery telemetry computed on device.
+Contents: battery_status = (id+device_id+voltage_v+percent+charging_status+timestamp)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+device_id | INT | FK to devices.id.
+voltage_v | DECIMAL(4,2) | Battery voltage in volts (e.g., 3.90).
+percent | TINYINT | Battery percentage (0–100).
+charging_status | VARCHAR(16) | 'normal','charging','full' (or similar).
+timestamp | DATETIME | Sample timestamp.
+
+Name: lora_messages
+Description: LoRa messages exchanged between devices with RF metadata.
+Contents: lora_messages = (id+sender_device_key+receiver_device_key+message+rssi+snr+frequency+bandwidth+spreading_factor+timestamp)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+sender_device_key | VARCHAR(64) | Sender device key.
+receiver_device_key | VARCHAR(64) | Receiver device key (or gateway key).
+message | TEXT | Payload (e.g., CSV or JSON string).
+rssi | INT | Received Signal Strength Indicator (dBm).
+snr | FLOAT | Signal-to-Noise Ratio (dB, nullable).
+frequency | FLOAT | RF frequency in MHz (e.g., 433.0).
+bandwidth | FLOAT | Bandwidth in kHz (e.g., 125.0).
+spreading_factor | TINYINT | LoRa SF (e.g., 7–12).
+timestamp | DATETIME | Reception timestamp.
+
+Name: websocket_sessions
+Description: WebSocket connection/session status per device.
+Contents: websocket_sessions = (id+device_key+connection_status+last_sync_time+ip_address+ws_url+created_at+updated_at)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+device_key | VARCHAR(64) | FK to devices.device_key.
+connection_status | VARCHAR(16) | 'connected' or 'disconnected'.
+last_sync_time | DATETIME | Last successful sync/ping time.
+ip_address | VARCHAR(45) | Client IP (IPv4/IPv6).
+ws_url | VARCHAR(255) | WS endpoint URL used.
+created_at | DATETIME | Row creation time.
+updated_at | DATETIME | Last update time.
+
+Name: relay_states
+Description: Relay states reported or commanded for a device.
+Contents: relay_states = (id+device_id+relay1_state+relay2_state+timestamp)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+device_id | INT | FK to devices.id.
+relay1_state | TINYINT(1) | 1=HIGH (ON), 0=LOW (OFF).
+relay2_state | TINYINT(1) | 1=HIGH (ON), 0=LOW (OFF).
+timestamp | DATETIME | Sample timestamp.
+
+Name: vibration_events
+Description: Vibration motor on/off events and durations.
+Contents: vibration_events = (id+device_id+state+activation_time_ms+started_at+ended_at+notes)
+Field Name | Data Type | Description
+id | BIGINT | Primary key (auto-increment).
+device_id | INT | FK to devices.id.
+state | TINYINT(1) | 1=ON event, 0=OFF event.
+activation_time_ms | INT | Duration in milliseconds (if known).
+started_at | DATETIME | Start time (nullable for OFF-only logs).
+ended_at | DATETIME | End time (nullable).
+notes | VARCHAR(255) | Optional comment/context.
+
+SECTION 2: Login/Signup Data
+
+Name: users
+Description: Website users/accounts for portal access.
+Contents: users = (user_id+first_name+last_name+middle_name+email+username+password_hash+role_id+company_id+access_level+profile_picture_url+date_added+date_modified+date_archived+is_active)
+Field Name | Data Type | Description
+user_id | INT | Primary key (auto-increment).
+first_name | VARCHAR(50) | User first name.
+last_name | VARCHAR(50) | User last name.
+middle_name | VARCHAR(50) | User middle name (nullable).
+email | VARCHAR(100) | Unique user email.
+username | VARCHAR(50) | Unique username.
+password_hash | VARCHAR(255) | Secure hashed password.
+role_id | INT | FK to roles.role_id.
+company_id | INT | FK to companies.company_id (nullable).
+access_level | INT | Access tier (e.g., 1=user,10=admin).
+profile_picture_url | VARCHAR(255) | URL to profile image (nullable).
+date_added | DATETIME | Creation time.
+date_modified | DATETIME | Last update time.
+date_archived | DATETIME | Archive time (nullable).
+is_active | TINYINT(1) | Active flag (1=active).
+
+Name: roles
+Description: Role definitions (authorization categories).
+Contents: roles = (role_id+role_name+description)
+Field Name | Data Type | Description
+role_id | INT | Primary key (auto-increment).
+role_name | VARCHAR(20) | 'admin','employee','worker', etc.
+description | VARCHAR(255) | Role description.
+
+Name: companies
+Description: Company/organization records for users/devices.
+Contents: companies = (company_id+company_name+address+created_at+updated_at)
+Field Name | Data Type | Description
+company_id | INT | Primary key (auto-increment).
+company_name | VARCHAR(100) | Organization name.
+address | TEXT | Address (nullable).
+created_at | DATETIME | Creation time.
+updated_at | DATETIME | Last update time.
+
+SECTION 3: Hotline Data
+
+Name: hotlines
+Description: Emergency hotlines and agencies for escalation.
+Contents: hotlines = (hotline_id+agency_name+location_text+latitude+longitude+phone_number+availability_status+date_added+date_modified+date_archived+notes)
+Field Name | Data Type | Description
+hotline_id | INT | Primary key (auto-increment).
+agency_name | VARCHAR(100) | Organization/agency name (e.g., Coast Guard).
+location_text | VARCHAR(255) | Address or area description (nullable).
+latitude | DECIMAL(9,6) | Latitude (nullable).
+longitude | DECIMAL(9,6) | Longitude (nullable).
+phone_number | VARCHAR(20) | Contact number.
+availability_status | VARCHAR(16) | 'active' or 'inactive'.
+date_added | DATETIME | Creation time.
+date_modified | DATETIME | Last update time.
+date_archived | DATETIME | Archive time (nullable).
+notes | TEXT | Additional info (nullable).
+
+Bullet Summary
+
+- devices: id, device_key, device_type, sim_phone, owner_user_id, created_at, updated_at, archived_at
+- gps_readings: id, device_id, latitude, longitude, timestamp, valid
+- gsm_status: id, device_id, at_response, phone_number, csq, rssi_dbm, timestamp
+- magnetometer_readings: id, device_id, x, y, z, heading, timestamp
+- battery_status: id, device_id, voltage_v, percent, charging_status, timestamp
+- lora_messages: id, sender_device_key, receiver_device_key, message, rssi, snr, frequency, bandwidth, spreading_factor, timestamp
+- websocket_sessions: id, device_key, connection_status, last_sync_time, ip_address, ws_url, created_at, updated_at
+- relay_states: id, device_id, relay1_state, relay2_state, timestamp
+- vibration_events: id, device_id, state, activation_time_ms, started_at, ended_at, notes
+- users: user_id, first_name, last_name, middle_name, email, username, password_hash, role_id, company_id, access_level, profile_picture_url, date_added, date_modified, date_archived, is_active
+- roles: role_id, role_name, description
+- companies: company_id, company_name, address, created_at, updated_at
+- hotlines: hotline_id, agency_name, location_text, latitude, longitude, phone_number, availability_status, date_added, date_modified, date_archived, notes

@@ -1,0 +1,306 @@
+body {
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:#121212;
+    color:#eee;
+}
+.topbar {
+    display:flex;
+    align-items:center;
+    gap:20px;
+    background:#1E1E1E;
+    padding:14px 28px;
+    border-bottom:2px solid #4CAF50;
+}
+.topbar h1 { margin:0; font-size:20px; color:#66FF99; }
+.topbar .back { color:#66FF99; text-decoration:none; }
+.wrap {
+    max-width:1100px;
+    margin:30px auto 60px;
+    padding:0 20px;
+    display:grid;
+    gap:30px;
+}
+.panel {
+    background:#1b1b1b;
+    border:1px solid #2d5930;
+    border-radius:14px;
+    padding:24px 26px 32px;
+    box-shadow:0 6px 24px -6px rgba(0,0,0,.6);
+}
+.panel h2 {
+    margin:0 0 18px;
+    font-size:18px;
+    color:#66FF99;
+}
+form .grid {
+    display: grid;
+    gap: 18px 28px;                 /* vertical and horizontal spacing */
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    align-items: start;
+}
+label span {
+    display:block;
+    font-size:12px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    margin-bottom:6px;
+    color:#8ddfa8;
+}
+input, select {
+    width:100%;
+    padding:10px 12px;
+    border:1px solid #355f39;
+    background:#262626;
+    color:#fff;
+    border-radius:8px;
+    font-size:14px;
+    outline:none;
+    transition:border .25s, background .25s;
+    box-sizing: border-box;
+    line-height: 1.25;
+}
+input:focus, select:focus {
+    border-color:#66FF99;
+    background:#2d2d2d;
+}
+.primary {
+    background:linear-gradient(135deg,#66FF99,#4CAF50);
+    color:#111;
+    font-weight:600;
+    padding:12px 28px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    transition:filter .25s;
+}
+.primary:hover { filter:brightness(1.1); }
+
+.list {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    max-height:380px;
+    overflow:auto;
+    padding-right:6px;
+}
+.list-item {
+    background:#222;
+    border:1px solid #314f34;
+    padding:12px 14px;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:20px;
+    font-size:13px;
+}
+.list-item .meta {
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+}
+.badge {
+    padding:4px 10px;
+    background:#355f39;
+    color:#a4f5bc;
+    border-radius:20px;
+    font-size:11px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    font-weight:600;
+}
+
+#toast {
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    min-width:220px;
+    max-width:320px;
+    padding:14px 18px;
+    background:#1e1e1e;
+    border:1px solid #3d8f47;
+    color:#fff;
+    font-size:13px;
+    border-radius:10px;
+    box-shadow:0 4px 18px -4px rgba(0,0,0,.7);
+    opacity:0;
+    transform:translateY(15px);
+    transition:opacity .35s, transform .35s;
+    pointer-events:none;
+    z-index:500;
+}
+#toast.show {
+    opacity:1;
+    transform:translateY(0);
+}
+
+::-webkit-scrollbar { width:8px; }
+::-webkit-scrollbar-thumb { background:#355f39; border-radius:4px; }
+::-webkit-scrollbar-thumb:hover { background:#4CAF50; }
+
+/* Extra small screens: single column */
+@media (max-width: 520px) {
+    form .grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+#workerForm .grid {
+    margin-bottom: 28px; /* added spacing below the last row */
+}
+
+#workerForm .primary {
+    margin-top: 4px;      /* ensures separation even if margin collapse */
+    position: relative;   /* prevents overlap if any positioned ancestor */
+    display: inline-block;
+}
+
+/* Optional extra: ensure labels stack cleanly */
+#workerForm .grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* --- Edit worker modal --- */
+.mw-modal{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding-top:80px;
+  background:rgba(0,0,0,.55);
+  z-index:500;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s;
+}
+.mw-modal.show{
+  opacity:1;
+  pointer-events:auto;
+}
+.mw-modal form{
+  background:#1f1f1f;
+  border:1px solid #3a6f44;
+  border-radius:16px;
+  padding:26px 28px 30px;
+  width:360px;
+  max-width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  box-shadow:0 20px 50px -14px rgba(0,0,0,.85);
+}
+.mw-modal h3{
+  margin:0;
+  font-size:20px;
+  color:#66FF99;
+}
+.mw-modal label{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  font-size:13px;
+  color:#cfeeda;
+}
+.mw-modal input,
+.mw-modal select{
+  background:#262626;
+  border:1px solid #355f39;
+  border-radius:8px;
+  padding:8px 10px;
+  color:#fff;
+  font-size:13px;
+  outline:none;
+}
+.mw-modal input:focus,
+.mw-modal select:focus{
+  border-color:#66FF99;
+}
+.mw-modal .actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:4px;
+}
+.mw-modal .msg{
+  min-height:16px;
+  font-size:12px;
+  font-weight:500;
+  color:#f07d7d;
+}
+.mw-modal button.primary{
+  background:linear-gradient(135deg,#66FF99,#4CAF50);
+  color:#111;
+  border:none;
+  padding:8px 16px;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
+}
+#ew-cancel{
+  background:#333;
+  color:#eee;
+  border:none;
+  padding:8px 16px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.list .acct {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#232823;
+    border:1px solid #325c37;
+    padding:10px 14px;
+    border-radius:10px;
+    gap:12px;
+}
+.list .acct .meta {
+    line-height:1.2;
+    font-size:13px;
+}
+.list .acct .meta .role {
+    display:inline-block;
+    padding:2px 8px;
+    margin-top:4px;
+    font-size:10px;
+    background:#355f39;
+    color:#9dffb6;
+    border-radius:10px;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+}
+.list .acct .actions {
+    display:flex;
+    gap:6px;
+}
+.list .acct .actions button {
+    background:#2f3330;
+    color:#eee;
+    border:1px solid #3a6f44;
+    font-size:11px;
+    padding:4px 8px;
+    border-radius:6px;
+    cursor:pointer;
+}
+.list .acct .actions button:hover {
+    border-color:#66FF99;
+    color:#66FF99;
+}
+.list .acct .actions button.delete:hover {
+    border-color:#ff6767;
+    color:#ff7d7d;
+}
+
+/* Empty / placeholder message styling */
+.list .acct.placeholder {
+    justify-content:center;
+    opacity:.7;
+    font-style:italic;
+}

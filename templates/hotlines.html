@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotlines</title>
+    <link rel="stylesheet" href="/static/css/hotlines_style.css">
+</head>
+<body class="hotlines-page">
+<nav class="hl-nav">
+    <a href="/dashboard" class="back">&larr; Dashboard</a>
+    <h1>Emergency / Response Hotlines</h1>
+</nav>
+<main class="hl-layout">
+    <aside class="hl-panel">
+        <div class="search-box">
+            <input id="hl-search" type="text" placeholder="Search name / category / location">
+        </div>
+        <div class="mode-toggle" id="hl-mode-toggle">
+            <button data-mode="all" class="active">All</button>
+            <button data-mode="custom">Custom</button>
+            <button id="hl-toggle-add" class="add-toggle">+ Add Custom</button>
+        </div>
+        <div class="add-box collapsed" id="hl-add-box">
+            <h3 id="hl-form-title">Add Hotline</h3>
+            <form id="hl-add-form">
+                <input type="hidden" id="hl-edit-id">
+                <input id="hl-add-name" type="text" placeholder="Name (e.g. Red Cross Batangas)" required>
+                <input id="hl-add-location" type="text" placeholder="Search / Type Location" autocomplete="off" required>
+                <input id="hl-add-phone" type="text" placeholder="Phone Number" required>
+                <input type="hidden" id="hl-add-lat">
+                <input type="hidden" id="hl-add-lng">
+                <small class="hint">Pick a suggestion for coordinates (optional).</small>
+                <div class="form-buttons">
+                    <button type="submit" id="hl-submit-btn">Add</button>
+                    <button type="button" id="hl-cancel-edit" class="secondary hidden">Cancel</button>
+                </div>
+                <div class="msg" id="hl-add-msg"></div>
+            </form>
+        </div>
+        <div class="legend">
+            <span data-cat="coastguard">Coast Guard</span>
+            <span data-cat="red_cross">Red Cross</span>
+            <span data-cat="disaster">Disaster</span>
+            <span data-cat="police">Police</span>
+            <span data-cat="navy">Navy</span>
+            <span data-cat="fire">Fire</span>
+            <span data-cat="mdrrmo">MDRRMO</span>
+        </div>
+        <div id="hl-list" class="hl-list"></div>
+        <div class="note">Verify numbers locally; availability may vary.</div>
+    </aside>
+    <div class="hl-map-wrap">
+        <div id="hl-map"></div>
+    </div>
+</main>
+<script src="/static/js/hotlines.js"></script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=places&callback=initHotlineMap"></script>
+</body>
+</html>

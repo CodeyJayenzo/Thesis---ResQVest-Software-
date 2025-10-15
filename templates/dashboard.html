@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_style.css') }}">
+</head>
+<body class="dashboard-page" data-role="{{ role }}">
+
+<nav class="navbar">
+    <div class="profile" id="profileTrigger">
+        <img id="profileAvatar" src="{{ url_for('static', filename='img/default_avatar.png') }}" alt="P" />
+        <span id="profileLabel">{{ user }}</span>
+    </div>
+    <div class="nav-links">
+        {% if role == 'admin' %}
+        <div class="nav-item">
+            <button class="nav-trigger" data-menu="geofenceMenu">Geofence ▾</button>
+            <div id="geofenceMenu" class="dropdown">
+                <button data-action="make-circle" id="btn-make-circle">Circle</button>
+                <button data-action="make-box" id="btn-make-box">Box</button>
+                <button data-action="select-geofence" id="btn-select-geofence">Select</button>
+                <button data-action="delete-geofence" id="btn-delete-geofence">Delete</button>
+            </div>
+        </div>
+        {% endif %}
+        <div class="nav-item">
+            <button class="nav-trigger" data-menu="settingsMenu">Settings ▾</button>
+            <div id="settingsMenu" class="dropdown">
+                {% if role == 'admin' %}
+                <button data-action="management">Management</button>
+                {% endif %}
+                <button data-action="hotlines">Hotlines</button>
+                <button data-action="logout">Logout</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="map-layout">
+    <div class="map-box">
+        <div id="map"></div>
+    </div>
+    
+    <aside class="side-panel">
+        <!-- WebSocket Status Bar (moved here) -->
+        <div class="ws-status-header">
+            <span class="ws-label">Device Connection:</span>
+            <span id="ws-connection-status" class="ws-status ws-disconnected">
+                <span class="ws-dot"></span>
+                Disconnected
+            </span>
+        </div>
+
+        {% if role == 'admin' %}
+        <button id="addDeviceBtn" class="device-btn">+ Add Device</button>
+        <div id="deviceFormWrap" class="device-form hidden">
+            <form id="deviceForm">
+                <h3>Add Device</h3>
+                <label>Type
+                    <select id="dev-type" name="type" required>
+                        <option value="">Select type</option>
+                        <option value="lifevest">Life Vest</option>
+                        <option value="receiver">Receiver</option>
+                    </select>
+                </label>
+                <label>Device ID
+                    <input type="text" id="dev-id" name="device_id" required placeholder="e.g. lifev01">
+                </label>
+                <label>Device Key
+                    <input type="text" id="dev-key" name="device_key" required placeholder="e.g. key123">
+                </label>
+                <div class="actions">
+                    <button type="button" id="dev-cancel">Cancel</button>
+                    <button type="submit" class="save">Add</button>
+                </div>
+                <div id="dev-msg" class="dev-msg"></div>
+            </form>
+        </div>
+        {% else %}
+        <div class="readonly-note">Read-only devices</div>
+        {% endif %}
+        <div id="deviceList" class="device-list"></div>
+    </aside>
+</main>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="profile-modal hidden">
+    <form id="profileForm">
+        <h3>Profile Settings</h3>
+        <label>
+            <span>Email</span>
+            <input type="email" id="pf-email" name="email">
+        </label>
+        <label>
+            <span>Full Name</span>
+            <input type="text" id="pf-name" name="name">
+        </label>
+        <label>
+            <span>Phone</span>
+            <input type="tel" id="pf-phone" name="phone">
+        </label>
+        <label>
+            <span>Birthday</span>
+            <input type="date" id="pf-birthday" name="birthday">
+        </label>
+        <label>
+            <span>Profile Picture</span>
+            <input type="file" id="pf-picture" name="picture" accept="image/*">
+        </label>
+        <div class="actions">
+            <button type="button" id="pf-cancel">Cancel</button>
+            <button type="submit" class="save">Save</button>
+        </div>
+    </form>
+</div>
+
+<!-- Load scripts in correct order -->
+<script>
+    const APP_ROLE = "{{ role }}";
+    const GOOGLE_MAPS_API_KEY = "{{ google_maps_api_key }}";
+</script>
+<script src="{{ url_for('static', filename='js/websocket_client.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initMap&libraries=geometry"></script>
+</body>
+</html>
