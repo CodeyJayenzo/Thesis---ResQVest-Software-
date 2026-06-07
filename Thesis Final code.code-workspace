@@ -1,0 +1,25 @@
+{
+	"folders": [
+		{
+			"name": "Thesis Final code",
+			"path": "."
+		},
+		{
+			"name": "Sample",
+			"path": "../../Documents/PlatformIO/Projects/Sample"
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "Thesis Final code",
+		"files.associations": {
+			"cmath": "cpp",
+			"istream": "cpp"
+		},
+		"chat.tools.terminal.autoApprove": {
+			"/^cd \"c:\\\\Users\\\\jayenzoMarasigan\\\\Desktop\\\\Thesis Final code\"; New-Item -ItemType Directory -Path \"trash\" -Force$/": {
+				"approve": true,
+				"matchCommandLine": true
+			}
+		}
+	}
+}

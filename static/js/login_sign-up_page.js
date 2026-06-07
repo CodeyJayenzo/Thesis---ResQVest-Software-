@@ -48,13 +48,14 @@ document.getElementById('signupForm').addEventListener('submit', async function(
     e.preventDefault();
 
     // Frontend validation
+    const orgName = document.getElementById('signup-org-name').value.trim();
     const name = document.getElementById('signup-name').value.trim();
     const phone = document.getElementById('signup-phone').value.trim();
     const email = document.getElementById('signup-email').value.trim();
     const password = document.getElementById('signup-password').value;
     const birthday = document.getElementById('signup-birthday').value;
 
-    if (!name || !phone || !email || !password || !birthday) {
+    if (!orgName || !name || !phone || !email || !password || !birthday) {
         showNotification('Please fill out all fields.', false);
         return;
     }
@@ -69,7 +70,7 @@ document.getElementById('signupForm').addEventListener('submit', async function(
         return;
     }
 
-    const formData = { name, phone, email, password, birthday };
+    const formData = { org_name: orgName, name, phone, email, password, birthday };
 
     try {
         const response = await fetch('/api/signup', {

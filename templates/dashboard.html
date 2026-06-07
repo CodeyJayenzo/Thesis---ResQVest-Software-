@@ -3,90 +3,251 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard</title>
+    <title>RESQTrack — Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard_style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
-<body class="dashboard-page" data-role="{{ role }}">
+<body class="dashboard-page" data-role="{{ role }}" data-page="dashboard">
 
-<nav class="navbar">
-    <div class="profile" id="profileTrigger">
-        <img id="profileAvatar" src="{{ url_for('static', filename='img/default_avatar.png') }}" alt="P" />
-        <span id="profileLabel">{{ user }}</span>
+<!-- ============================================
+     TOP NAVIGATION BAR
+     ============================================ -->
+<nav class="top-navbar" id="topNavbar">
+    <div class="navbar-brand">
+        <span class="brand-icon">🛟</span>
+        <span class="brand-text">RESQTrack</span>
     </div>
-    <div class="nav-links">
-        {% if role == 'admin' %}
-        <div class="nav-item">
-            <button class="nav-trigger" data-menu="geofenceMenu">Geofence ▾</button>
-            <div id="geofenceMenu" class="dropdown">
-                <button data-action="make-circle" id="btn-make-circle">Circle</button>
-                <button data-action="make-box" id="btn-make-box">Box</button>
-                <button data-action="select-geofence" id="btn-select-geofence">Select</button>
-                <button data-action="delete-geofence" id="btn-delete-geofence">Delete</button>
+
+    <div class="navbar-links">
+        <a href="/dashboard" class="nav-link active" data-page="dashboard">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="nav-dropdown-group">
+            <button class="nav-link has-dropdown" id="geofenceNavToggle">
+                <span class="nav-icon">🔲</span>
+                <span>Geofence</span>
+                <span class="dropdown-arrow">▾</span>
+            </button>
+            <div class="nav-dropdown-menu" id="geofenceNavMenu">
+                <button class="nav-dropdown-item" data-action="make-circle" id="btn-make-circle">
+                    <span>⭕</span> Circle
+                </button>
+                <button class="nav-dropdown-item" data-action="make-box" id="btn-make-box">
+                    <span>⬜</span> Box
+                </button>
+                <button class="nav-dropdown-item" data-action="select-geofence" id="btn-select-geofence">
+                    <span>👆</span> Select
+                </button>
+                <button class="nav-dropdown-item" data-action="delete-geofence" id="btn-delete-geofence">
+                    <span>🗑️</span> Delete
+                </button>
             </div>
         </div>
+
+        {% if role in ('admin', 'owner') %}
+        <a href="/management" class="nav-link" data-page="management">
+            <span class="nav-icon">⚙️</span>
+            <span>Management</span>
+        </a>
         {% endif %}
-        <div class="nav-item">
-            <button class="nav-trigger" data-menu="settingsMenu">Settings ▾</button>
-            <div id="settingsMenu" class="dropdown">
-                {% if role == 'admin' %}
-                <button data-action="management">Management</button>
-                {% endif %}
-                <button data-action="hotlines">Hotlines</button>
-                <button data-action="logout">Logout</button>
+
+        <a href="/hotlines" class="nav-link" data-page="hotline">
+            <span class="nav-icon">📞</span>
+            <span>Hotlines</span>
+        </a>
+
+        <a href="/alarm-history" class="nav-link" data-page="alarm-history">
+            <span class="nav-icon">🔔</span>
+            <span>Alarm History</span>
+        </a>
+    </div>
+
+    <div class="navbar-right">
+        <div id="sos-notification-area"></div>
+        <div class="navbar-profile" id="profileTrigger">
+            <img id="profileAvatar"
+                 src="{{ url_for('static', filename='img/default_avatar.png') }}"
+                 alt="Avatar" class="navbar-avatar" />
+            <div class="navbar-profile-info">
+                <span id="profileLabel" class="navbar-username">{{ user }}</span>
+                <span class="navbar-role">{{ role }}</span>
             </div>
+            <span class="profile-arrow">▾</span>
+        </div>
+        <!-- Profile Dropdown -->
+        <div id="profileDropdown" class="profile-dropdown" style="display:none;">
+            <button class="profile-dropdown-item" data-action="settings">
+                <span class="item-icon">⚙️</span>
+                <span>Profile Settings</span>
+            </button>
+            <div class="dropdown-divider"></div>
+            <button class="profile-dropdown-item logout" data-action="logout-profile">
+                <span class="item-icon">🚪</span>
+                <span>Logout</span>
+            </button>
         </div>
     </div>
 </nav>
 
-<main class="map-layout">
-    <div class="map-box">
-        <div id="map"></div>
-    </div>
-    
-    <aside class="side-panel">
-        <!-- WebSocket Status Bar (moved here) -->
-        <div class="ws-status-header">
-            <span class="ws-label">Device Connection:</span>
-            <span id="ws-connection-status" class="ws-status ws-disconnected">
-                <span class="ws-dot"></span>
-                Disconnected
-            </span>
-        </div>
+<!-- Mobile hamburger -->
+<button class="hamburger" id="navToggle" aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+</button>
 
-        {% if role == 'admin' %}
-        <button id="addDeviceBtn" class="device-btn">+ Add Device</button>
-        <div id="deviceFormWrap" class="device-form hidden">
-            <form id="deviceForm">
-                <h3>Add Device</h3>
-                <label>Type
-                    <select id="dev-type" name="type" required>
-                        <option value="">Select type</option>
-                        <option value="lifevest">Life Vest</option>
-                        <option value="receiver">Receiver</option>
-                    </select>
-                </label>
-                <label>Device ID
-                    <input type="text" id="dev-id" name="device_id" required placeholder="e.g. lifev01">
-                </label>
-                <label>Device Key
-                    <input type="text" id="dev-key" name="device_key" required placeholder="e.g. key123">
-                </label>
-                <div class="actions">
-                    <button type="button" id="dev-cancel">Cancel</button>
-                    <button type="submit" class="save">Add</button>
+<!-- ============================================
+     MAIN CONTENT — DEVICE PANEL + MAP
+     ============================================ -->
+<main class="main-content" id="mainContent">
+    <div class="dashboard-layout">
+        <!-- LEFT: DEVICE MANAGEMENT PANEL -->
+        <aside class="left-panel">
+            <!-- Section Title -->
+            <div class="panel-header">
+                <h2 class="section-title"><span class="section-title-icon">📋</span> Devices</h2>
+            </div>
+
+            <!-- Device Stats Summary -->
+            <div class="device-stats-summary">
+                <div class="stat-box">
+                    <span class="stat-number" id="activeDevices">0</span>
+                    <span class="stat-label">Online</span>
                 </div>
-                <div id="dev-msg" class="dev-msg"></div>
-            </form>
-        </div>
-        {% else %}
-        <div class="readonly-note">Read-only devices</div>
-        {% endif %}
-        <div id="deviceList" class="device-list"></div>
-    </aside>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <span class="stat-number" id="totalDevices">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box stat-sos">
+                    <span class="stat-number" id="activeSOS">0</span>
+                    <span class="stat-label">SOS</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-box">
+                    <span class="stat-number" id="geofenceCountCard">0</span>
+                    <span class="stat-label">Fences</span>
+                </div>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="device-search-bar">
+                <input type="text" id="deviceSearchInput" placeholder="Search by ID or Name..." autocomplete="off">
+                {% if role in ('admin', 'owner') %}
+                <button id="addDeviceBtn" class="btn-icon-add" title="Add Device">+</button>
+                {% endif %}
+            </div>
+
+            {% if role in ('admin', 'owner') %}
+            <div id="deviceFormWrap" class="device-form hidden">
+                <form id="deviceForm">
+                    <h3>Add New Device</h3>
+                    <label>
+                        <span>Device Type</span>
+                        <select id="dev-type" name="type" required>
+                            <option value="">Select Type</option>
+                            <option value="lifevest">Lifevest</option>
+                            <option value="receiver">Receiver</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>Device ID</span>
+                        <input type="text" id="dev-id" name="device_id" placeholder="e.g., LV001" required>
+                    </label>
+                    <label>
+                        <span>Device Key</span>
+                        <input type="text" id="dev-key" name="device_key" placeholder="Security key" required>
+                    </label>
+                    <label>
+                        <span>Device Name (optional)</span>
+                        <input type="text" id="dev-name" name="device_name" placeholder="e.g., Enzo">
+                    </label>
+                    <div id="dev-msg" class="dev-msg"></div>
+                    <div class="form-actions">
+                        <button type="button" id="dev-cancel" class="btn-cancel">Cancel</button>
+                        <button type="submit" class="btn-save">Add Device</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Device Table -->
+            <div class="device-table-wrap">
+                <div class="device-table-head">
+                    <span class="th-col">Device ID</span>
+                    <span class="th-col">Name</span>
+                    <span class="th-col">Type</span>
+                    <span class="th-col">Status</span>
+                    <span class="th-col">GPS Location</span>
+                    <span class="th-col">Battery</span>
+                    <span class="th-col">LoRa</span>
+                    <span class="th-col">GSM</span>
+                    <span class="th-col th-actions"></span>
+                </div>
+                <div class="device-list-container">
+                    <div id="deviceList" class="device-list"></div>
+                </div>
+            </div>
+
+            <!-- SOS Area - Devices in emergency mode -->
+            <div id="sosAreaSection" class="sos-area-section" style="display: none;">
+                <div class="sos-area-header">
+                    <span class="sos-area-icon">🚨</span>
+                    <span class="sos-area-title">SOS Area</span>
+                    <span class="sos-area-count" id="sosAreaCount">0</span>
+                </div>
+
+                <!-- Global Send SOS to Hotline -->
+                <div class="sos-global-hotline" id="sosGlobalHotline">
+                    <div class="sos-global-hotline-header">
+                        <span>📞 Alert Hotline (All SOS Devices)</span>
+                        <button class="sos-global-hotline-toggle" id="sosGlobalHotlineToggle">▾</button>
+                    </div>
+                    <div class="sos-global-hotline-list" id="sosGlobalHotlineList" style="display:none;">
+                        <div class="sos-hotline-loading">Loading hotlines...</div>
+                    </div>
+                </div>
+
+                <div class="sos-area-list-container">
+                    <div id="sosAreaList" class="sos-area-list"></div>
+                </div>
+            </div>
+
+            <!-- Unknown SOS Section -->
+            <div id="unknownSOSSection" class="unknown-sos-section" style="display: none;">
+                <h3 class="unknown-sos-title">🚨 Unknown Emergency Alerts</h3>
+                <div id="unknownSOSList"></div>
+            </div>
+
+            <!-- Hotline Monitoring Panel -->
+            <div class="hotline-monitor-panel" id="hotlineMonitorPanel" style="display:none;">
+                <div class="hotline-monitor-header">
+                    <span class="hotline-monitor-icon">📞</span>
+                    <span class="hotline-monitor-title">Emergency Hotline Monitor</span>
+                </div>
+                <div id="hotlineMonitorContent" class="hotline-monitor-content">
+                    <!-- Dynamically populated when SOS is active -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT: LIVE MAP MONITORING -->
+        <section class="map-section">
+            <div class="map-title-bar">
+                <h2 class="section-title"><span class="section-title-icon">🗺️</span> Live Map Monitoring</h2>
+            </div>
+            <div id="map"></div>
+        </section>
+    </div>
 </main>
 
-<!-- Profile Modal -->
-<div id="profileModal" class="profile-modal hidden">
+<!-- ============================================
+     PROFILE MODAL
+     ============================================ -->
+<div id="profileOverlay" class="profile-modal-overlay" style="display:none;"></div>
+<div id="profileModal" class="profile-modal" style="display:none;">
     <form id="profileForm">
         <h3>Profile Settings</h3>
         <label>
@@ -109,20 +270,189 @@
             <span>Profile Picture</span>
             <input type="file" id="pf-picture" name="picture" accept="image/*">
         </label>
-        <div class="actions">
-            <button type="button" id="pf-cancel">Cancel</button>
-            <button type="submit" class="save">Save</button>
+        <div class="form-actions">
+            <button type="button" id="pf-cancel" class="btn-cancel">Cancel</button>
+            <button type="submit" class="btn-save">Save</button>
         </div>
     </form>
 </div>
 
-<!-- Load scripts in correct order -->
+<!-- ============================================
+     SCRIPTS
+     ============================================ -->
 <script>
     const APP_ROLE = "{{ role }}";
     const GOOGLE_MAPS_API_KEY = "{{ google_maps_api_key }}";
+    const USE_LEAFLET = true;
 </script>
-<script src="{{ url_for('static', filename='js/websocket_client.js') }}"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-editable@1.2.0/src/Leaflet.Editable.js"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
-<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initMap&libraries=geometry"></script>
+
+<!-- Navbar & Summary Logic -->
+<script>
+(function() {
+    // ---- Mobile Nav Toggle ----
+    const navToggle = document.getElementById('navToggle');
+    const navbar = document.getElementById('topNavbar');
+    if (navToggle) {
+        navToggle.addEventListener('click', () => navbar.classList.toggle('mobile-open'));
+    }
+
+    // ---- Geofence Dropdown ----
+    const geoToggle = document.getElementById('geofenceNavToggle');
+    const geoMenu = document.getElementById('geofenceNavMenu');
+    if (geoToggle && geoMenu) {
+        geoToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            geoToggle.classList.toggle('expanded');
+            geoMenu.classList.toggle('open');
+        });
+        document.addEventListener('click', (e) => {
+            if (!geoToggle.contains(e.target) && !geoMenu.contains(e.target)) {
+                geoToggle.classList.remove('expanded');
+                geoMenu.classList.remove('open');
+            }
+        });
+    }
+
+    // Geofence action buttons
+    document.querySelectorAll('.nav-dropdown-item[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const action = btn.getAttribute('data-action');
+            switch (action) {
+                case 'make-circle':      if (typeof setCreateMode === 'function') setCreateMode('circle'); break;
+                case 'make-box':         if (typeof setCreateMode === 'function') setCreateMode('rectangle'); break;
+                case 'select-geofence':  if (typeof setCreateMode === 'function') setCreateMode('select'); break;
+                case 'delete-geofence':  if (typeof deleteSelectedShapes === 'function') deleteSelectedShapes(); break;
+            }
+            if (geoToggle) geoToggle.classList.remove('expanded');
+            if (geoMenu)   geoMenu.classList.remove('open');
+        });
+    });
+
+    // ---- Device Search ----
+    const searchInput = document.getElementById('deviceSearchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const query = searchInput.value.toLowerCase().trim();
+            document.querySelectorAll('#deviceList .device-table-row').forEach(row => {
+                const id = (row.getAttribute('data-device-id') || '').toLowerCase();
+                const name = (row.getAttribute('data-device-name') || '').toLowerCase();
+                row.style.display = (!query || id.includes(query) || name.includes(query)) ? '' : 'none';
+            });
+        });
+    }
+
+    // ---- Summary Cards ----
+    window.updateSummaryCards = function(data) {
+        const totalEl  = document.getElementById('totalDevices');
+        const activeEl = document.getElementById('activeDevices');
+        const sosEl    = document.getElementById('activeSOS');
+        const fenceEl  = document.getElementById('geofenceCountCard');
+
+        if (data) {
+            if (data.total  !== undefined && totalEl)  totalEl.textContent  = data.total;
+            if (data.active !== undefined && activeEl) activeEl.textContent = data.active;
+            if (data.sos    !== undefined && sosEl) {
+                sosEl.textContent = data.sos;
+                const card = sosEl.closest('.stat-box');
+                if (card) card.classList.toggle('has-sos', data.sos > 0);
+            }
+        }
+        if (fenceEl && typeof geofenceShapes !== 'undefined') {
+            fenceEl.textContent = geofenceShapes.length;
+        }
+    };
+})();
+</script>
+
+<!-- ============================================
+     PROFILE DROPDOWN & MODAL
+     ============================================ -->
+<script>
+(function profileController() {
+    var trigger   = document.getElementById('profileTrigger');
+    var dropdown  = document.getElementById('profileDropdown');
+    var overlay   = document.getElementById('profileOverlay');
+    var modal     = document.getElementById('profileModal');
+    var cancelBtn = document.getElementById('pf-cancel');
+    var form      = document.getElementById('profileForm');
+
+    if (!trigger) return;
+    if (!dropdown) return;
+    if (!modal) return;
+
+    var dropdownOpen = false;
+    var modalOpen = false;
+
+    function loadProfile() {
+        fetch('/api/profile')
+            .then(function(r) { return r.json(); })
+            .then(function(j) {
+                if (!j.success) return;
+                var u = j.user;
+                var el;
+                el = document.getElementById('pf-email');  if (el) el.value = u.email || '';
+                el = document.getElementById('pf-name');   if (el) el.value = u.name || '';
+                el = document.getElementById('pf-phone');  if (el) el.value = u.phone || '';
+                el = document.getElementById('pf-birthday'); if (el && u.birthday) el.value = u.birthday;
+                var avatar = document.getElementById('profileAvatar');
+                if (avatar) avatar.src = u.profile_image_data || '/static/img/default_avatar.png';
+                var label = document.getElementById('profileLabel');
+                if (label) label.textContent = u.name || u.email;
+            })
+            .catch(function() {});
+    }
+
+    function showDropdown() { dropdown.style.display = 'block'; dropdownOpen = true; }
+    function hideDropdown() { dropdown.style.display = 'none'; dropdownOpen = false; }
+    function showModal() { if (overlay) overlay.style.display = 'block'; modal.style.display = 'block'; modalOpen = true; loadProfile(); }
+    function hideModal() { modal.style.display = 'none'; if (overlay) overlay.style.display = 'none'; modalOpen = false; }
+
+    trigger.addEventListener('click', function(e) {
+        e.preventDefault(); e.stopPropagation();
+        dropdownOpen ? hideDropdown() : showDropdown();
+    });
+
+    dropdown.addEventListener('click', function(e) {
+        var item = e.target.closest('.profile-dropdown-item');
+        if (!item) return;
+        e.stopPropagation();
+        var action = item.getAttribute('data-action');
+        hideDropdown();
+        if (action === 'settings') showModal();
+        else if (action === 'logout-profile') window.location.href = '/logout';
+    });
+
+    document.addEventListener('click', function(e) {
+        if (dropdownOpen && !trigger.contains(e.target) && !dropdown.contains(e.target)) hideDropdown();
+    });
+
+    if (overlay) overlay.addEventListener('click', hideModal);
+    if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') { if (dropdownOpen) hideDropdown(); if (modalOpen) hideModal(); }
+    });
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var fd = new FormData(form);
+            fetch('/api/profile', { method: 'POST', body: fd })
+                .then(function(r) { return r.json(); })
+                .then(function(j) {
+                    if (j.success) { hideModal(); loadProfile(); }
+                    else alert(j.error || 'Update failed');
+                })
+                .catch(function() { alert('Network error'); });
+        });
+    }
+
+    loadProfile();
+})();
+</script>
 </body>
 </html>

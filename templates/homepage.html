@@ -3,21 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GPS Life Vest</title>
+    <title>RESQTrack</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
     <link rel="stylesheet" href="/static/css/styles.css">
 </head>
 <body>
-    <header>
-        <h1>GPS Life Vest</h1>
-        <nav>
-            <button id="goToLogin">Login</button>
-            <button id="goToSignup">Sign-up</button>
+    <!-- Top Bar -->
+    <header class="home-header">
+        <div class="home-brand">
+            <span class="brand-icon">🛟</span>
+            <span class="brand-text">RESQTrack</span>
+        </div>
+        <nav class="home-nav">
+            <button id="goToLogin" class="btn btn-outline">Login</button>
+            <button id="goToSignup" class="btn btn-primary">Sign Up</button>
         </nav>
     </header>
+
+    <!-- Hero Section -->
     <section class="hero">
-        <h2>Stay Safe on the Water</h2>
-        <p>Real-time GPS tracking, emergency alerts, and geofencing for maximum safety.</p>
+        <div class="hero-content">
+            <h1 class="hero-title">Stay Safe on the Water</h1>
+            <p class="hero-subtitle">Real-time GPS tracking, emergency alerts, and geofencing for maximum safety.</p>
+            <div class="hero-actions">
+                <button id="heroLogin" class="btn btn-primary btn-lg">Get Started</button>
+            </div>
+        </div>
+        <div class="hero-glow"></div>
     </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="feature-card">
+            <span class="feature-icon">📡</span>
+            <h3>Real-Time Tracking</h3>
+            <p>Monitor GPS life vests with live location updates on an interactive map.</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">🚨</span>
+            <h3>SOS Alerts</h3>
+            <p>Instant emergency notifications when an SOS is triggered in the field.</p>
+        </div>
+        <div class="feature-card">
+            <span class="feature-icon">📍</span>
+            <h3>Geofencing</h3>
+            <p>Set safe zones and get alerts when a device enters or leaves the boundary.</p>
+        </div>
+    </section>
+
     <script src="/static/js/homepage.js"></script>
 </body>
 </html>

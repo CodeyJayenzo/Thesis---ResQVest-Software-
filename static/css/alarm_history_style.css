@@ -1,0 +1,379 @@
+/* ============================================================
+   ALARM HISTORY — Matches Dashboard Theme
+   ============================================================ */
+
+/* ---- Layout override (dashboard sets overflow:hidden) ---- */
+.main-content {
+    height: auto;
+    min-height: calc(100vh - var(--navbar-height, 52px));
+    overflow: auto;
+    padding: 16px 20px;
+}
+
+/* ---- FILTERS BAR ---- */
+.alarm-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.filter-group label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 600;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 7px 12px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: var(--font);
+    min-width: 130px;
+    transition: border-color var(--transition);
+}
+
+.filter-group select:focus,
+.filter-group input:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.btn-filter {
+    padding: 7px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+.btn-filter:hover {
+    background: #43a047;
+}
+
+.btn-filter.btn-clear {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.btn-filter.btn-clear:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* ---- ALARM TABLE ---- */
+.alarm-table-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.alarm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.alarm-table thead {
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.alarm-table th {
+    padding: 12px 14px;
+    text-align: left;
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+}
+
+.alarm-table td {
+    padding: 10px 14px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.alarm-table tbody tr {
+    transition: background var(--transition);
+}
+
+.alarm-table tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.alarm-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-row td {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 14px;
+    font-style: italic;
+}
+
+/* ---- STATUS BADGES ---- */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+.badge-sos       { background: var(--danger-dim); color: var(--danger); }
+.badge-geofence  { background: rgba(255,152,0,.12); color: var(--warning); }
+.badge-signal    { background: rgba(156,39,176,.12); color: var(--purple); }
+
+.badge-triggered  { background: var(--danger-dim); color: var(--danger); }
+.badge-resolved   { background: var(--accent-dim); color: var(--accent); }
+.badge-false      { background: rgba(255,152,0,.12); color: var(--warning); }
+.badge-saved      { background: rgba(33,150,243,.12); color: var(--info); }
+
+/* ---- LOCATION LINK ---- */
+.loc-link {
+    color: var(--info);
+    text-decoration: none;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.loc-link:hover {
+    text-decoration: underline;
+}
+
+/* ---- ACTION BUTTONS ---- */
+.btn-action {
+    padding: 4px 10px;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.btn-action:hover {
+    background: var(--bg-hover);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+/* ---- PAGINATION ---- */
+.alarm-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 0;
+}
+
+.btn-page {
+    padding: 6px 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all var(--transition);
+}
+
+.btn-page:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-page:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.page-info {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+/* ---- SUMMARY ICON COLORS ---- */
+.icon-total { background: var(--accent-dim); color: var(--accent); }
+.icon-sos   { background: var(--danger-dim); color: var(--danger); }
+.icon-geo   { background: rgba(255,152,0,.12); color: var(--warning); }
+.icon-signal { background: rgba(156,39,176,.12); color: var(--purple); }
+
+/* ---- DETAIL MODAL ---- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    width: 560px;
+    max-width: 95vw;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+    color: var(--text-primary);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0 4px;
+}
+
+.modal-close:hover {
+    color: var(--danger);
+}
+
+.modal-body {
+    padding: 20px 24px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.detail-value {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+}
+
+.notes-section label {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.notes-section textarea {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 13px;
+    resize: vertical;
+}
+
+.notes-section textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.btn-save-notes {
+    margin-top: 8px;
+    padding: 7px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+.btn-save-notes:hover {
+    background: #43a047;
+}
+
+/* ---- RESPONSIVE ---- */
+@media (max-width: 768px) {
+    .alarm-filters {
+        flex-direction: column;
+    }
+    .filter-group select,
+    .filter-group input {
+        min-width: 100%;
+    }
+    .alarm-table {
+        font-size: 12px;
+    }
+    .alarm-table th,
+    .alarm-table td {
+        padding: 8px 10px;
+    }
+}

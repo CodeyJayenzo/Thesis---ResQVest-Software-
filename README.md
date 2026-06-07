@@ -165,44 +165,59 @@ Default login:
 ## 🗂️ Project Structure
 
 ```
-gps-tracking-system/
-├── app.py                    # Main Flask application
-├── database.py              # MongoDB operations
-├── services.py              # Business logic
-├── websocket_server.py      # WebSocket server
-├── requirements.txt         # Python dependencies
-├── .env                     # Environment variables
-├── .gitignore              # Git ignore rules
+RESQTrack/
+├── app.py                     # Main Flask application
+├── database.py                # MongoDB database layer
+├── websocket_server.py        # Real-time WebSocket server
+├── start.py                   # Entry point (Flask + WebSocket + Tunnel)
+├── hotline_library.py         # Emergency hotline data
+├── .env                       # Environment variables
+├── .gitignore                 # Git ignore rules
 │
 ├── static/
 │   ├── css/
-│   │   ├── dashboard_style.css
-│   │   ├── homepage_style.css
-│   │   ├── login_style.css
-│   │   ├── management_style.css
-│   │   └── hotlines_style.css
+│   │   ├── shared.css                    # Global shared styles
+│   │   ├── styles.css                    # Homepage styles
+│   │   ├── dashboard_style.css           # Dashboard styles
+│   │   ├── login_style.css               # Login page styles
+│   │   ├── management_style.css          # Management page styles
+│   │   ├── alarm_history_style.css       # Alarm history styles
+│   │   ├── location_history_style.css    # Location history styles
+│   │   ├── hotlines_style.css            # Hotline page styles
+│   │   ├── emergency_access_style.css    # Emergency access styles
+│   │   └── emergency_responder_style.css # Responder page styles
 │   │
 │   ├── js/
-│   │   ├── dashboard.js
-│   │   ├── websocket_client.js
-│   │   ├── management.js
-│   │   └── hotlines.js
+│   │   ├── dashboard.js                  # Live map, geofence, SOS alerts
+│   │   ├── websocket_client.js           # WebSocket client handler
+│   │   ├── leaflet_map.js                # Leaflet map utilities
+│   │   ├── login_sign-up_page.js         # Login form handling
+│   │   ├── homepage.js                   # Homepage interactions
+│   │   ├── management.js                 # Worker account operations
+│   │   ├── alarm_history.js              # Alarm table and filtering
+│   │   ├── location_history.js           # Location trail playback
+│   │   ├── hotlines.js                   # Hotline search
+│   │   ├── emergency_access.js           # Emergency code entry
+│   │   └── emergency_responder.js        # Responder alert view
 │   │
-│   └── img/
-│       └── default_avatar.png
+│   ├── img/                              # Images and icons
+│   ├── data/                             # Static data files
+│   └── uploads/avatars/                  # User avatar uploads
 │
 ├── templates/
-│   ├── dashboard.html
-│   ├── homepage.html
-│   ├── login_sign-up_page.html
-│   ├── management.html
-│   └── hotlines.html
+│   ├── login_sign-up_page.html           # Login and registration
+│   ├── homepage.html                     # Landing page
+│   ├── dashboard.html                    # Main monitoring dashboard
+│   ├── management.html                   # Worker account management
+│   ├── alarm_history.html                # SOS and geofence alarm logs
+│   ├── location_history.html             # Device location trail
+│   ├── hotlines.html                     # Emergency hotline directory
+│   ├── emergency_access.html             # Public emergency info page
+│   └── emergency_responder.html          # Responder emergency view
 │
-├── c_code/                  # ESP32 firmware
-│   ├── life.cpp            # Life vest code
-│   └── rec.cpp             # Receiver code
+├── c_code/                               # ESP32 firmware files
 │
-└── data_dictionary.txt      # Database schema
+└── trash/                                # Unused/backup files
 ```
 
 ## 🔌 API Endpoints
@@ -263,7 +278,120 @@ gps-tracking-system/
 - Check MONGO_URI in `.env`
 - Verify database permissions
 
-## 📝 License
+## � Dependencies
+
+```
+# Core Flask Dependencies
+Flask==3.0.0
+Flask-CORS==4.0.0
+Werkzeug==3.0.1
+
+# Database
+pymongo==4.6.0
+dnspython==2.4.2
+
+# WebSocket Server
+websockets==12.0
+
+# Authentication & Security
+python-dotenv==1.0.0
+cryptography==41.0.7
+
+# Date & Time Utilities
+python-dateutil==2.8.2
+
+# HTTP Requests
+requests==2.31.0
+
+# JSON Web Tokens
+PyJWT==2.8.0
+
+# Email Support
+Flask-Mail==0.9.1
+
+# Ngrok Integration (for remote access)
+pyngrok==7.0.1
+
+# Additional Utilities
+colorama==0.4.6
+typing-extensions==4.9.0
+```
+
+Install all dependencies:
+```bash
+pip install Flask==3.0.0 Flask-CORS==4.0.0 Werkzeug==3.0.1 pymongo==4.6.0 dnspython==2.4.2 websockets==12.0 python-dotenv==1.0.0 cryptography==41.0.7 python-dateutil==2.8.2 requests==2.31.0 PyJWT==2.8.0 Flask-Mail==0.9.1 pyngrok==7.0.1 colorama==0.4.6 typing-extensions==4.9.0
+```
+
+## 📄 Program Listing
+
+### Embedded Firmware
+
+| File | Description |
+|------|-------------|
+| `mainlife.cpp` | LifeVest transmitter firmware — GPS tracking, LoRa data transmission with Miniz compression, SOS button alerts, GSM fallback SMS, and OLED display |
+| `mainrec.cpp` | Receiver station firmware — receives and decompresses LoRa data, forwards it to the web server via WebSocket, handles WiFi provisioning, device registration, SMS relay, and geofence alerts |
+
+### Backend
+
+| File | Description |
+|------|-------------|
+| `app.py` | Main Flask web application — user login, device management, geofence monitoring, SOS alerts, alarm/location history, emergency access |
+| `websocket_server.py` | Real-time WebSocket server — receives telemetry from receiver, stores in MongoDB, forwards commands, monitors signal loss |
+| `database.py` | Database layer for MongoDB — manages devices, telemetry, users, emergencies, and geofences |
+| `start.py` | Application entry point — launches Flask server, WebSocket server, and Tunnelmole |
+| `hotline_library.py` | Philippine emergency hotline reference data |
+
+### Frontend Pages
+
+| File | Description |
+|------|-------------|
+| `login_sign-up_page.html` | Login and registration |
+| `homepage.html` | Landing page |
+| `dashboard.html` | Main monitoring dashboard with live map |
+| `management.html` | Worker account management |
+| `alarm_history.html` | SOS and geofence alarm logs |
+| `location_history.html` | Device location trail |
+| `hotlines.html` | Emergency hotline directory |
+| `emergency_access.html` | Public emergency info page |
+| `emergency_responder.html` | Responder emergency view |
+
+### JavaScript
+
+| File | Description |
+|------|-------------|
+| `dashboard.js` | Live map tracking, geofence drawing, SOS alerts, device management |
+| `websocket_client.js` | WebSocket client connection handler |
+| `leaflet_map.js` | Leaflet map utilities |
+| `login_sign-up_page.js` | Login form handling |
+| `homepage.js` | Homepage interactions |
+| `management.js` | Worker account operations |
+| `alarm_history.js` | Alarm table and filtering |
+| `location_history.js` | Location trail playback |
+| `hotlines.js` | Hotline search |
+| `emergency_access.js` | Emergency code entry |
+| `emergency_responder.js` | Responder alert view |
+
+### Data Flow
+
+LifeVest sends GPS and SOS data via LoRa to the Receiver. The Receiver forwards it over WebSocket to the Web Server, which stores it in MongoDB and displays it on the Dashboard. Commands flow in reverse. The Receiver also sends SMS during SOS emergencies.
+
+**Protocols used:** LoRa (915 MHz), WebSocket, HTTP REST, GSM/SMS
+
+### Key Features
+
+- Real-time GPS tracking with live map
+- LoRa long-range communication (3–4 km)
+- Miniz data compression
+- SOS emergency alert with SMS
+- Geofence monitoring with breach alerts
+- Multiple lifevests per receiver
+- ESP-Touch WiFi provisioning
+- Role-based dashboard (admin/worker)
+- Emergency access codes for responders
+- Offline-resilient command queue
+- GSM fallback when LoRa is lost
+
+## �📝 License
 
 MIT License - See LICENSE file for details
 

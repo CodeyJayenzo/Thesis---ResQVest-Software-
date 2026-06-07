@@ -1,84 +1,167 @@
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    background: #1a1a1a;
-    text-align: center;
-    color: white;
-}
+/* ============================================================
+   HOMEPAGE  —  RESQTrack Landing Page
+   Imports shared.css for design tokens + reset.
+   ============================================================ */
 
-header {
+/* ---- Header ---- */
+.home-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.7);
-    flex-wrap: nowrap !important;             /* keep positions */
+    padding: 14px 32px;
+    background: rgba(11, 15, 25, .85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
 }
 
-h1 {
-    margin: 0;
-    white-space: nowrap;
+.home-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
-
-nav button {
-    padding: 10px 20px;
-    margin: 5px;
-    border: none;
-    background: #28a745;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    font-size: clamp(14px, 1.8vw, 16px);
-    padding: clamp(8px, 1.4vw, 10px) clamp(14px, 2.2vw, 20px);
-    border-radius: 6px;
-    white-space: nowrap;                       /* avoid wrapping into new lines */
-}
-
-.hero {
-    margin-top: 100px;
-    margin-top: var(--hero-top);
-    padding-left: var(--home-xpad);
-    padding-right: var(--home-xpad);
-}
-
-.hero h2 {
-    font-size: 36px;
-    margin-bottom: 10px;
-    font-size: clamp(28px, 5vw, 36px);
-}
-
-.hero p {
+.home-brand .brand-icon { font-size: 22px; }
+.home-brand .brand-text {
     font-size: 18px;
-    font-size: clamp(14px, 2.6vw, 18px);
+    font-weight: 700;
+    color: var(--accent-light);
+    letter-spacing: .5px;
 }
 
-/* ===== Homepage: keep positions; only resize on smaller screens ===== */
-:root {
-  --home-xpad: clamp(12px, 3vw, 32px);
-  --hero-top: clamp(32px, 12vh, 120px);
+.home-nav { display: flex; gap: 10px; }
+
+/* ---- Buttons ---- */
+.btn {
+    font-family: var(--font);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 9px 22px;
+    border-radius: var(--radius-sm);
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: .3px;
+}
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+}
+.btn-primary:hover {
+    background: #43a047;
+    box-shadow: 0 0 18px rgba(76,175,80,.35);
+}
+.btn-outline {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+.btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent-light);
+    background: var(--accent-dim);
+}
+.btn-lg {
+    font-size: 15px;
+    padding: 13px 36px;
+    border-radius: var(--radius-md);
 }
 
-/* ===== Phone Portrait: reduce header height and bring content closer ===== */
-@media (max-width: 768px) and (orientation: portrait) {
-  header { padding: 10px 14px !important; }
-  header h1 { font-size: 18px; }
-  nav button {
-    font-size: 12px;
-    padding: 6px 10px;
-  }
-  .hero { margin-top: clamp(20px, 8vh, 40px); }
+/* ---- Hero ---- */
+.hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    overflow: hidden;
+}
+.hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    padding: 0 24px;
+}
+.hero-title {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    line-height: 1.15;
+}
+.hero-subtitle {
+    font-size: clamp(15px, 2.4vw, 18px);
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    line-height: 1.6;
+}
+.hero-actions { display: flex; justify-content: center; }
+
+/* Decorative glow */
+.hero-glow {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(76,175,80,.12) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
 }
 
-/* ===== Phone Landscape: keep positions; scale down to fit horizontally ===== */
-@media (max-width: 900px) and (orientation: landscape) {
-  header { padding: 8px 12px !important; }
-  header h1 { font-size: 17px; }
-  nav button {
-    font-size: 11.5px;
-    padding: 6px 9px;
-  }
-  .hero { margin-top: clamp(16px, 10vh, 36px); }
-  .hero h2 { font-size: clamp(22px, 4.2vw, 30px); }
-  .hero p  { font-size: clamp(12px, 2.2vw, 16px); }
+/* ---- Features ---- */
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+    padding: 20px 40px 80px;
+    max-width: 960px;
+    margin: -40px auto 0;
+    position: relative;
+    z-index: 1;
+}
+
+.feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 28px 24px;
+    text-align: center;
+    transition: all var(--transition);
+}
+.feature-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+.feature-icon {
+    font-size: 32px;
+    display: block;
+    margin-bottom: 14px;
+}
+.feature-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+.feature-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+    .home-header { padding: 12px 18px; }
+    .home-brand .brand-text { font-size: 16px; }
+    .btn { font-size: 12.5px; padding: 8px 16px; }
+    .features { padding: 20px 20px 60px; gap: 16px; }
+}
+
+@media (max-width: 500px) {
+    .features { grid-template-columns: 1fr; }
 }

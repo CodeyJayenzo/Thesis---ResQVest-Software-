@@ -10,7 +10,6 @@ function toast(msg, ok=true){
 (async function managementPage(){
     const form = document.getElementById('workerForm');
     const list = document.getElementById('workersList');
-    /* ... keep existing modal code if already present ... */
 
     async function loadWorkers(){
         if(!list) return;
@@ -68,17 +67,17 @@ function toast(msg, ok=true){
             });
             const j = await r.json();
             if(j.success){
+                toast('Account created');
                 form.reset();
                 loadWorkers();
             } else {
-                alert(j.error || 'Create failed');
+                toast(j.error || 'Create failed', false);
             }
         }catch{
-            alert('Network error');
+            toast('Network error', false);
         }
     });
 
-    // EDIT MODAL HOOKUP
     const editModal = document.getElementById('editWorkerModal');
     const editForm = document.getElementById('editWorkerForm');
     const ewMsg = document.getElementById('ew-msg');
@@ -102,6 +101,7 @@ function toast(msg, ok=true){
         editModal.classList.add('show');
         editModal.classList.remove('hidden');
     }
+
     function closeEdit(){
         if(!editModal) return;
         editModal.classList.remove('show');
@@ -113,18 +113,24 @@ function toast(msg, ok=true){
         const btn = e.target.closest('button');
         if(!btn) return;
         const id = btn.getAttribute('data-id');
+        
         if(btn.classList.contains('edit')){
-            // fetch latest single
             try{
                 const r = await fetch('/api/workers');
                 const j = await r.json();
                 if(j.success){
                     const w = j.workers.find(x=>x._id===id);
-                    if(w) openEdit(w); else toast('Not found', false);
-                } else toast('Load failed', false);
-            }catch{ toast('Network error', false); }
+                    if(w) openEdit(w); 
+                    else toast('Not found', false);
+                } else {
+                    toast('Load failed', false);
+                }
+            }catch{ 
+                toast('Network error', false); 
+            }
             return;
         }
+        
         if(btn.classList.contains('delete')){
             if(!confirm('Delete this account?')) return;
             try{
@@ -133,55 +139,76 @@ function toast(msg, ok=true){
                 if(j.success){
                     toast('Deleted');
                     loadWorkers();
-                } else toast(j.error||'Delete failed', false);
-            }catch{ toast('Network error', false); }
+                } else {
+                    toast(j.error||'Delete failed', false);
+                }
+            }catch{ 
+                toast('Network error', false); 
+            }
         }
     });
 
     editForm?.addEventListener('submit', async ev=>{
         ev.preventDefault();
+        ewMsg.textContent = '';
         ewMsg.style.color = '#f07d7d';
+        
         const payload = {
             name: fName.value.trim(),
             phone: fPhone.value.trim(),
             role: fRole.value,
             identifier: fIdent.value.trim()
         };
+        
         if(fPass.value.trim()){
             if(fPass.value.trim().length < 6){
-                ewMsg.textContent = 'Password too short';
+                ewMsg.textContent = 'Password must be at least 6 characters';
                 return;
             }
             payload.password = fPass.value.trim();
         }
+        
         if(!payload.name || !payload.identifier){
-            ewMsg.textContent = 'Required fields missing';
+            ewMsg.textContent = 'Name and identifier required';
             return;
         }
+        
         try{
+            console.log('[UPDATE] Worker ID:', fId.value);
+            console.log('[UPDATE] Payload:', {...payload, password: payload.password ? '***' : 'unchanged'});
+            
             const r = await fetch(`/api/workers/${fId.value}`, {
                 method:'PATCH',
                 headers:{'Content-Type':'application/json'},
                 body: JSON.stringify(payload)
             });
+            
             const j = await r.json();
+            console.log('[UPDATE] Response:', j);
+            
             if(j.success){
                 ewMsg.style.color = '#66FF99';
-                ewMsg.textContent = 'Saved';
+                ewMsg.textContent = 'Account updated successfully!';
+                toast('Account updated');
                 loadWorkers();
-                setTimeout(closeEdit, 500);
+                setTimeout(closeEdit, 800);
             } else {
                 ewMsg.textContent = j.error || 'Update failed';
+                toast(j.error || 'Update failed', false);
             }
-        }catch{
+        }catch(err){
+            console.error('[UPDATE] Error:', err);
             ewMsg.textContent = 'Network error';
+            toast('Network error', false);
         }
     });
 
     btnCancel?.addEventListener('click', closeEdit);
+    
     document.addEventListener('keydown', e=>{
         if(e.key==='Escape' && editModal?.classList.contains('show')) closeEdit();
     });
+    
     editModal?.addEventListener('click', e=>{
         if(e.target === editModal) closeEdit();
     });

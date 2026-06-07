@@ -1,0 +1,160 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Response — RESQTrack</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/emergency_access_style.css') }}">
+</head>
+<body class="em-body">
+
+<!-- ====================================================
+     CODE ENTRY STATE — user must enter 6-digit code
+===================================================== -->
+<div id="codeSection" class="em-code-section">
+    <div class="em-code-card">
+        <div class="em-code-icon">&#128272;</div>
+        <h1 class="em-code-title">Emergency Access</h1>
+        <p class="em-code-sub">Enter the 6-letter code from your SMS to access the emergency.</p>
+        <div class="em-code-inputs">
+            <input id="codeInput1" class="em-code-digit" type="text" maxlength="1" inputmode="text" pattern="[A-Za-z]" autocomplete="off" />
+            <input id="codeInput2" class="em-code-digit" type="text" maxlength="1" inputmode="text" pattern="[A-Za-z]" autocomplete="off" />
+            <input id="codeInput3" class="em-code-digit" type="text" maxlength="1" inputmode="text" pattern="[A-Za-z]" autocomplete="off" />
+            <input id="codeInput4" class="em-code-digit" type="text" maxlength="1" inputmode="text" pattern="[A-Za-z]" autocomplete="off" />
+            <input id="codeInput5" class="em-code-digit" type="text" maxlength="1" inputmode="text" pattern="[A-Za-z]" autocomplete="off" />
+            <input id="codeInput6" class="em-code-digit" type="text" maxlength="1" inputmode="text" pattern="[A-Za-z]" autocomplete="off" />
+        </div>
+        <button id="btnSubmitCode" class="em-code-submit" onclick="submitCode()">Access Emergency</button>
+        <p id="codeError" class="em-code-error" style="display:none;"></p>
+        <div id="codeSpinner" class="em-code-spinner" style="display:none;"><span></span></div>
+    </div>
+</div>
+
+<!-- ====================================================
+     EMERGENCY ACTIVE STATE
+===================================================== -->
+<div id="emergencySection" class="em-page hidden">
+
+    <!-- TOP HEADER -->
+    <header class="em-header">
+        <div class="em-header-left">
+            <span class="em-pulse-dot"></span>
+            <span class="em-header-title">&#128680; EMERGENCY ACTIVE</span>
+        </div>
+        <div class="em-header-right">
+            <span class="em-device-label" id="emDeviceLabel">Device: —</span>
+            <span class="em-hotline-label" id="emHotlineLabel"></span>
+        </div>
+    </header>
+
+    <!-- STATE BADGE -->
+    <div class="em-state-badge" id="emStateBadge">
+        <span id="emStateText">SOS_TRIGGERED</span>
+    </div>
+
+    <!-- MAP -->
+    <div class="em-map-wrap">
+        <div id="emMap"></div>
+        <div class="em-map-center-btn" onclick="emCenterMap()" title="Center on victim">
+            &#9654;
+        </div>
+    </div>
+
+    <!-- DEVICE LIST PANEL (batch mode — hidden by default) -->
+    <div id="emDeviceListPanel" class="em-devlist-panel" style="display:none;"></div>
+
+    <!-- STATUS PANEL -->
+    <div class="em-status-bar">
+        <div class="em-chip" id="emChipSat">&#x1F4E1; Sat: —</div>
+        <div class="em-chip" id="emChipGSM">&#x1F4F6; GSM: —</div>
+        <div class="em-chip" id="emChipBatt">&#x1F50B; Batt: —</div>
+        <div class="em-chip" id="emChipComm">&#x1F4E1; LoRa</div>
+        <div class="em-chip em-chip-update" id="emChipUpdate">&#x1F551; —</div>
+    </div>
+
+    <!-- HOTLINE STATUS TRACKER (Part 4) -->
+    <div class="em-hotline-tracker" id="emHotlineTracker" style="display:none;">
+        <h4 class="em-tracker-title">Hotline Status</h4>
+        <div id="emHotlineList"></div>
+    </div>
+
+    <!-- ESCALATION INFO -->
+    <div id="emEscalationBanner" class="em-escalation-banner hidden">
+        <span id="emEscalationText"></span>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="em-action-area" id="emActionArea">
+        <div class="em-name-row" id="emNameRow">
+            <span class="em-hotline-identity" id="emHotlineIdentity" style="font-size:1.1rem; font-weight:600; color:#fff; text-align:center; display:block; padding:8px 0;"></span>
+        </div>
+        <div class="em-btn-row">
+            <button id="btnRespond" class="em-btn em-btn-respond"
+                    onclick="emRespond()">&#10003; RESPOND</button>
+            <button id="btnDecline" class="em-btn em-btn-decline"
+                    onclick="emDecline()">&#10007; CANNOT RESPOND</button>
+        </div>
+    </div>
+
+    <!-- RESPONDED STATE (shows Victim Saved button) -->
+    <div id="emRespondedBar" class="em-responded-bar hidden">
+        <span class="em-responded-icon">&#9989;</span>
+        <span id="emRespondedText">Emergency team is responding.</span>
+        <button id="btnVictimSaved" class="em-btn em-btn-saved"
+                onclick="emVictimSaved()">&#9989; Victim Occupied / Saved</button>
+    </div>
+
+</div>
+
+<!-- ====================================================
+     SOS ENDED OVERLAY
+===================================================== -->
+<div id="sosEndedOverlay" class="em-ended-overlay hidden">
+    <div class="em-ended-card">
+        <div class="em-ended-icon">&#9989;</div>
+        <h2 class="em-ended-title" id="emEndedTitle">Emergency Ended</h2>
+        <p class="em-ended-sub" id="emEndedSub">The SOS has been deactivated. No further action needed.</p>
+        <div id="emResolutionInfo" style="display:none;">
+            <p class="em-resolution-text" id="emResolutionText"></p>
+        </div>
+    </div>
+</div>
+
+<!-- ====================================================
+     DECLINE CONFIRM MODAL
+===================================================== -->
+<div id="declineModal" class="em-modal hidden">
+    <div class="em-modal-card">
+        <h3>Cannot Respond?</h3>
+        <p>This will escalate the emergency to the next available hotline.</p>
+        <div class="em-modal-btns">
+            <button class="em-modal-btn em-modal-cancel"
+                    onclick="emCloseDecline()">Go Back</button>
+            <button class="em-modal-btn em-modal-confirm"
+                    onclick="emConfirmDecline()">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- ====================================================
+     VICTIM SAVED CONFIRM MODAL
+===================================================== -->
+<div id="savedModal" class="em-modal hidden">
+    <div class="em-modal-card">
+        <h3>Confirm: Victim Saved</h3>
+        <p>This will <strong>end the emergency</strong>, disable the code, and close this page.</p>
+        <div class="em-modal-btns">
+            <button class="em-modal-btn em-modal-cancel"
+                    onclick="emCloseSaved()">Go Back</button>
+            <button class="em-modal-btn em-modal-confirm em-modal-confirm-green"
+                    onclick="emConfirmSaved()">Confirm — Victim Saved</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/emergency_access.js') }}"></script>
+</body>
+</html>

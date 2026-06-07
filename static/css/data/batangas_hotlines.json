@@ -1,0 +1,107 @@
+{
+  "name": "Batangas Coastal Emergency Hotlines",
+  "description": "Predefined emergency response centers along Batangas coast",
+  "emergency_contact": "09662695731",
+  "hotlines": [
+    {
+      "name": "Nasugbu Coast Guard Station",
+      "location": "Nasugbu, Batangas",
+      "lat": 14.0686,
+      "lng": 120.6306,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 15000,
+      "city": "Nasugbu"
+    },
+    {
+      "name": "Balayan Bay Emergency Center",
+      "location": "Balayan, Batangas",
+      "lat": 13.9386,
+      "lng": 120.7317,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 12000,
+      "city": "Balayan"
+    },
+    {
+      "name": "Calaca Maritime Rescue",
+      "location": "Calaca, Batangas",
+      "lat": 13.9275,
+      "lng": 120.8067,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 10000,
+      "city": "Calaca"
+    },
+    {
+      "name": "Tuy Coastal Response Unit",
+      "location": "Tuy, Batangas",
+      "lat": 13.9989,
+      "lng": 120.7289,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 12000,
+      "city": "Tuy"
+    },
+    {
+      "name": "Calatagan Emergency Services",
+      "location": "Calatagan, Batangas",
+      "lat": 13.8325,
+      "lng": 120.6322,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 15000,
+      "city": "Calatagan"
+    },
+    {
+      "name": "Lemery Coast Guard",
+      "location": "Lemery, Batangas",
+      "lat": 13.9167,
+      "lng": 120.8833,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 10000,
+      "city": "Lemery"
+    },
+    {
+      "name": "Mabini Marine Rescue",
+      "location": "Mabini, Batangas",
+      "lat": 13.7256,
+      "lng": 120.8956,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 12000,
+      "city": "Mabini"
+    },
+    {
+      "name": "Batangas City Port Authority",
+      "location": "Batangas City, Batangas",
+      "lat": 13.7565,
+      "lng": 121.0583,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 20000,
+      "city": "Batangas City"
+    },
+    {
+      "name": "San Luis Coastal Station",
+      "location": "San Luis, Batangas",
+      "lat": 13.8028,
+      "lng": 120.9544,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 10000,
+      "city": "San Luis"
+    },
+    {
+      "name": "Tingloy Island Emergency",
+      "location": "Tingloy, Batangas",
+      "lat": 13.6667,
+      "lng": 120.8833,
+      "hotline": "09662695731",
+      "category": "library",
+      "coverage_radius": 8000,
+      "city": "Tingloy"
+    }
+  ]
+}

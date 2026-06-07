@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Response - SOS Alert</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/shared.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/emergency_responder_style.css') }}">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body class="emergency-page">
+    <header class="emergency-header">
+        <div class="header-content">
+            <div class="emergency-badge">
+                <span class="pulse-dot"></span>
+                <h1>🚨 EMERGENCY RESPONSE SYSTEM</h1>
+            </div>
+            <div class="alert-status" id="alertStatus">
+                <span class="status-indicator active"></span>
+                <span>ACTIVE ALERT</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="emergency-layout">
+        <!-- Left Panel - Alert Details -->
+        <aside class="alert-panel">
+            <div class="alert-card" id="alertCard">
+                <div class="alert-header">
+                    <h2>Alert Information</h2>
+                    <span class="alert-time" id="alertTime">Loading...</span>
+                </div>
+                
+                <div class="alert-details">
+                    <div class="detail-row">
+                        <span class="label">Device ID:</span>
+                        <span class="value" id="deviceId">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Location:</span>
+                        <span class="value" id="location">Acquiring GPS...</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Coordinates:</span>
+                        <span class="value" id="coordinates">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Battery:</span>
+                        <span class="value" id="battery">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Phone:</span>
+                        <span class="value" id="phone">-</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Distance:</span>
+                        <span class="value" id="distance">Calculating...</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="label">Duration:</span>
+                        <span class="value" id="duration">00:00:00</span>
+                    </div>
+                </div>
+
+                <div class="vitals-section">
+                    <h3>Vital Signs</h3>
+                    <div class="vitals-grid">
+                        <div class="vital-item">
+                            <span class="vital-label">Signal</span>
+                            <span class="vital-value" id="signalStrength">-</span>
+                        </div>
+                        <div class="vital-item">
+                            <span class="vital-label">GPS Fix</span>
+                            <span class="vital-value" id="gpsFix">-</span>
+                        </div>
+                        <div class="vital-item">
+                            <span class="vital-label">Heading</span>
+                            <span class="vital-value" id="heading">-</span>
+                        </div>
+                        <div class="vital-item">
+                            <span class="vital-label">Orientation</span>
+                            <span class="vital-value" id="orientation">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-primary" id="btnNavigation" onclick="startNavigation()">
+                        🧭 Navigate to Location
+                    </button>
+                    <button class="btn-success" id="btnRescued" onclick="markAsRescued()">
+                        ✅ Mark as Rescued
+                    </button>
+                    <button class="btn-secondary" id="btnCall" onclick="callVictim()">
+                        📞 Call Victim
+                    </button>
+                </div>
+            </div>
+
+            <div class="responder-info">
+                <h3>Your Information</h3>
+                <div class="detail-row">
+                    <span class="label">Responder ID:</span>
+                    <span class="value" id="responderId">{{ responder_id or 'Unknown' }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Agency:</span>
+                    <span class="value" id="agency">{{ agency or 'Unknown' }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Your Location:</span>
+                    <span class="value" id="responderLocation">Acquiring...</span>
+                </div>
+            </div>
+
+            <div class="history-section">
+                <h3>Alert History</h3>
+                <div class="history-list" id="historyList">
+                    <p class="no-data">No previous updates</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Panel - Map -->
+        <div class="map-container">
+            <div id="emergencyMap"></div>
+            <div class="map-controls">
+                <button class="map-btn" onclick="centerOnAlert()" title="Center on Alert">
+                    🎯
+                </button>
+                <button class="map-btn" onclick="centerOnResponder()" title="Center on You">
+                    📍
+                </button>
+                <button class="map-btn" onclick="toggleTracking()" title="Toggle Tracking" id="trackingBtn">
+                    🔄
+                </button>
+            </div>
+            <div class="map-legend">
+                <div class="legend-item">
+                    <span class="legend-icon victim">🚨</span>
+                    <span>Victim Location</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-icon responder">👤</span>
+                    <span>Your Location</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="rescueModal" class="modal hidden">
+        <div class="modal-content success">
+            <div class="modal-icon">✅</div>
+            <h2>Rescue Confirmed</h2>
+            <p>The victim has been marked as rescued.</p>
+            <p>Alert ID: <strong id="rescuedAlertId"></strong></p>
+            <button class="btn-primary" onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-content error">
+            <div class="modal-icon">❌</div>
+            <h2>Error</h2>
+            <p id="errorMessage">An error occurred</p>
+            <button class="btn-primary" onclick="closeErrorModal()">Close</button>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        const ALERT_ID = "{{ alert_id }}";
+        const DEVICE_ID = "{{ device_id }}";
+        const RESPONDER_ID = "{{ responder_id or 'unknown' }}";
+    </script>
+    
+    <script src="{{ url_for('static', filename='js/emergency_responder.js') }}"></script>
+</body>
+</html>
